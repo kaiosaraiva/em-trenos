@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Em Trenós</title>
+<meta name="theme-color" content="#4a0f1f" id="themeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#4a0f1f; --bg2:#5e1729; --fg:#f4e9d3; --muted:rgba(244,233,211,.7);
+  --line:rgba(244,233,211,.2); --accent:#c8102e; --accent-fg:#fff7ea;
+  --card:#f4e9d3; --card-fg:#4a0f1f; --blue:#4a8df0; --pink:#ee5fa7;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+:root[data-theme="light"]{
+  --bg:#f4e9d3; --bg2:#ebdcbf; --fg:#4a0f1f; --muted:rgba(74,15,31,.72);
+  --line:rgba(74,15,31,.22); --accent:#8c1a2f; --accent-fg:#fff7ea;
+  --card:#fffaf0; --card-fg:#4a0f1f; --blue:#2563c9; --pink:#d6338a;
+  --shadow:0 10px 30px rgba(74,15,31,.2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.4;touch-action:manipulation;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+
+/* barra de cima */
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;min-height:56px}
+.top-title{font-family:Georgia,serif;font-size:1.05rem;opacity:.9}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;font-size:1.7rem;line-height:1;display:grid;place-items:center}
+.icon-btn:active{background:var(--line)}
+.icon-btn[hidden]{display:block;visibility:hidden}
+
+/* aviso de atualização */
+.update{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 6px;padding:10px 12px;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-size:.95rem}
+.update[hidden]{display:none}
+.update button{border:0;border-radius:8px;padding:8px 14px;background:var(--accent-fg);color:var(--accent);font-weight:700}
+
+main{flex:1;display:flex;flex-direction:column;padding:0 18px 28px}
+.screen{display:none;flex:1;flex-direction:column;animation:fade .25s ease}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-bottom:40px}
+.logo{width:112px;height:112px;border-radius:26px;box-shadow:var(--shadow)}
+.sub{margin:0;color:var(--muted)}
+h1{font-size:2.4rem;letter-spacing:.5px}
+
+/* botões */
+.btn{border:2px solid transparent;border-radius:14px;padding:13px 20px;font-weight:600;font-size:1rem;transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--fg)}
+.btn.big{font-size:1.15rem;padding:16px 34px;min-width:220px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn[hidden]{display:none}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row>.btn{flex:1 1 140px}
+
+/* nomes */
+.stack{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.field label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 6px 4px}
+.name-input{width:100%;padding:15px 16px;border-radius:14px;font:inherit;font-size:1.1rem;color:var(--fg);background:var(--bg2);border:2px solid var(--line);outline:none}
+.name-input.blue{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.name-input.pink{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 22%,transparent)}
+.name-input::placeholder{color:var(--muted);opacity:.7}
+.spacer{flex:1;min-height:20px}
+h2.title{font-size:1.6rem;margin:6px 0 4px}
+
+/* modo */
+.opt{width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--bg2);border:2px solid var(--line);display:block}
+.opt b{display:block;font-size:1.05rem;margin-bottom:2px}
+.opt span{color:var(--muted);font-size:.92rem}
+.opt.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.first{margin-top:4px}
+.first p{margin:0 0 8px 4px;color:var(--muted);font-size:.9rem}
+.pill{border-radius:999px;padding:10px 16px;border:2px solid var(--line);background:transparent;font-weight:600}
+.pill.blue.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill.pink.on{background:var(--pink);border-color:var(--pink);color:#fff}
+
+/* jogo */
+.turn{text-align:center;font-family:Georgia,serif;font-size:1.5rem;margin:4px 0 8px;min-height:2.2rem}
+.turn small{display:block;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.turn .nm{font-weight:700}
+.turn .nm.p0{color:var(--blue)} .turn .nm.p1{color:var(--pink)}
+.turn.rolling .nm{opacity:.8}
+.wheel-wrap{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 14px}
+.wheel-wrap svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.pointer{position:absolute;left:50%;top:-10px;width:0;height:0;transform:translateX(-50%);
+  border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--accent);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.result{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.chip{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:700;letter-spacing:.04em;color:#fff}
+.chip.verdade{background:#2f7d4f}.chip.eununca{background:#2c5fa8}.chip.desafio{background:#b82a68}.chip.pesado{background:#7a0f25}
+.hint{margin:0;color:var(--muted);font-size:.95rem}
+.playcard{width:100%;background:var(--card);color:var(--card-fg);border-radius:20px;padding:26px 22px;box-shadow:var(--shadow);font-family:Georgia,serif;font-size:1.3rem;line-height:1.45;text-align:center;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.9) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.left{margin:0;color:var(--muted);font-size:.85rem}
+
+/* cartas (gerenciador) */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto}
+.list li{display:flex;align-items:flex-start;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px 10px 12px}
+.list .txt{flex:1;text-align:left;background:none;border:0;padding:0;font-size:.95rem;line-height:1.35;word-break:break-word}
+.list .del{border:0;background:transparent;font-size:1.2rem;width:34px;height:30px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:18px 8px}
+.addbox{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border-radius:14px;font:inherit;color:var(--fg);background:var(--bg2);border:2px solid var(--line);outline:none}
+.addbox:focus{border-color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin:6px 4px 10px}
+
+/* menu */
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.shade[hidden]{display:none}
+.menu{position:fixed;top:calc(env(safe-area-inset-top) + 58px);right:12px;width:min(300px,calc(100vw - 24px));background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:21;padding:6px;animation:fade .15s ease}
+.menu[hidden]{display:none}
+.menu>button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:13px 12px;border-radius:10px}
+.menu>button:active{background:var(--line)}
+.menu-row{padding:8px 12px 10px}
+.menu-row>span{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:9px 4px;font-size:.9rem}
+.seg button.on{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.menu-ver{padding:8px 12px 10px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);margin-top:4px}
+
+/* modal e aviso */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);z-index:31;padding:20px;animation:pop .25s ease}
+.modal h3{margin-bottom:10px;font-size:1.2rem}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal textarea{width:100%;min-height:110px;margin-bottom:14px;padding:12px;border-radius:12px;font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);outline:none}
+.modal-shade{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:.92rem;opacity:0;pointer-events:none;transition:all .25s;z-index:40;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" id="backBtn" aria-label="Voltar" hidden>‹</button>
+    <span class="top-title" id="topTitle"></span>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">⋮</button>
+  </header>
+
+  <div class="update" id="updateBar" hidden>
+    <span>Nova versão disponível</span>
+    <button id="updateBtn">Atualizar</button>
+  </div>
+
+  <main>
+    <!-- INÍCIO -->
+    <section class="screen active" id="home">
+      <div class="center">
+        <img class="logo" src="icon-192.png" alt="">
+        <h1>Em Trenós</h1>
+        <p class="sub">Cartas, roleta e a vez de cada um.</p>
+        <button class="btn primary big" id="startBtn">Iniciar</button>
+        <button class="btn ghost" id="homeCards">Minhas cartas</button>
+      </div>
+    </section>
+
+    <!-- NOMES -->
+    <section class="screen" id="names">
+      <h2 class="title">Quem vai jogar?</h2>
+      <p class="sub">Escreva os nomes. Se deixar em branco, uso Ele e Ela.</p>
+      <div class="stack">
+        <div class="field"><label for="n0">Nome dele</label>
+          <input class="name-input blue" id="n0" maxlength="20" autocomplete="off" placeholder="Ele"></div>
+        <div class="field"><label for="n1">Nome dela</label>
+          <input class="name-input pink" id="n1" maxlength="20" autocomplete="off" placeholder="Ela"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn primary big" id="namesNext">Continuar</button>
+    </section>
+
+    <!-- MODO -->
+    <section class="screen" id="mode">
+      <h2 class="title">Quem pega a carta?</h2>
+      <p class="sub">Escolha como a vez vai ser decidida.</p>
+      <div class="stack">
+        <button class="opt on" id="optRandom"><b>Aleatório</b><span>O dadinho decide a cada rodada.</span></button>
+        <button class="opt" id="optAlt"><b>Alternado</b><span>Um, depois o outro, sucessivamente.</span></button>
+        <div class="first" id="firstBox" hidden>
+          <p>Quem começa?</p>
+          <div class="row"><button class="pill blue on" id="first0"></button><button class="pill pink" id="first1"></button></div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn primary big" id="modeGo">Começar</button>
+    </section>
+
+    <!-- JOGO -->
+    <section class="screen" id="game">
+      <div class="turn" id="turn"></div>
+      <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" aria-label="Roleta"></svg></div>
+      <div class="row" style="margin-bottom:14px"><button class="btn primary big" id="spinBtn">Girar a roleta</button></div>
+      <div class="result" id="result"></div>
+    </section>
+
+    <!-- CARTAS -->
+    <section class="screen" id="cards">
+      <h2 class="title">Minhas cartas</h2>
+      <div class="tabs" id="tabs"></div>
+      <ul class="list" id="cardList"></ul>
+      <textarea class="addbox" id="addBox" placeholder="Escreva as cartas novas. Cada Enter é uma carta."></textarea>
+      <p class="note" id="addNote"></p>
+      <button class="btn primary" id="addBtn" disabled>Adicionar cartas</button>
+    </section>
+  </main>
+</div>
+
+<div class="shade" id="menuShade" hidden></div>
+<div class="menu" id="menu" hidden>
+  <button data-act="cards">Minhas cartas</button>
+  <div class="menu-row"><span>Tema</span>
+    <div class="seg" id="themeSeg">
+      <button data-t="dark">Escuro</button><button data-t="light">Claro</button><button data-t="auto">Sistema</button>
+    </div>
+  </div>
+  <button data-act="export">Exportar backup</button>
+  <button data-act="import">Importar backup</button>
+  <button data-act="update">Verificar atualização</button>
+  <div class="menu-ver">Em Trenós · versão <span id="verTxt"></span></div>
+</div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<div id="modalRoot"></div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const APP_VERSION = '1.0.0';
+const KEY = 'emtrenos.v1';
+const CATS = [
+  {k:'verdade', n:'Verdade'},
+  {k:'desafio', n:'Desafio'},
+  {k:'eununca', n:'Eu nunca'},
+  {k:'pesado',  n:'Desafio pesado'}
+];
+const CAT_NAME = Object.fromEntries(CATS.map(c => [c.k, c.n]));
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})){
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()){ if (c == null) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+  return e;
+}
+
+/* ---------- dados salvos ---------- */
+const SEED = {
+  verdade: ['Qual foi a primeira coisa que você reparou em mim?', 'Qual lembrança nossa te faz sorrir sozinho(a)?'],
+  eununca: ['Eu nunca fingi gostar de um presente.', 'Eu nunca fiquei com ciúmes sem falar nada.'],
+  desafio: ['Faça uma declaração de 20 segundos olhando nos olhos.', 'Dê um abraço de 30 segundos sem falar nada.'],
+  pesado:  ['Sussurre no ouvido o que você mais gosta em mim.', 'Deixe o outro escolher um lugar do seu corpo para receber um beijo.']
+};
+function freshState(){
+  const cards = {}, remaining = {};
+  for (const c of CATS){ cards[c.k] = SEED[c.k].map(t => ({id: uid(), t})); remaining[c.k] = shuffle(cards[c.k].map(x => x.id)); }
+  return {cards, remaining, names: ['', ''], theme: 'dark'};
+}
+function load(){
+  try{
+    const r = JSON.parse(localStorage.getItem(KEY));
+    if (r && r.cards){
+      for (const c of CATS){
+        if (!Array.isArray(r.cards[c.k])) r.cards[c.k] = [];
+        if (!r.remaining) r.remaining = {};
+        if (!Array.isArray(r.remaining[c.k])) r.remaining[c.k] = shuffle(r.cards[c.k].map(x => x.id));
+      }
+      if (!Array.isArray(r.names)) r.names = ['', ''];
+      if (!['dark','light','auto'].includes(r.theme)) r.theme = 'dark';
+      return r;
+    }
+  }catch(e){}
+  return freshState();
+}
+let S = load();
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
+}
+save();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- avisos e janelas ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function modal({title, text, node, buttons}){
+  const root = $('modalRoot');
+  const close = () => { root.innerHTML = ''; };
+  const box = h('div', {class: 'modal', role: 'dialog'},
+    h('h3', {}, title),
+    text ? h('p', {}, text) : null,
+    node || null,
+    h('div', {class: 'row'}, buttons.map(b => h('button', {class: 'btn ' + (b.primary ? 'primary' : 'ghost'), onclick: () => { const keep = b.onClick && b.onClick(); if (keep !== false) close(); }}, b.label)))
+  );
+  root.innerHTML = '';
+  root.append(h('div', {class: 'modal-shade', onclick: close}), box);
+}
+
+/* ---------- tema ---------- */
+function applyTheme(){
+  let t = S.theme;
+  if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  $('themeColor').content = t === 'light' ? '#f4e9d3' : '#4a0f1f';
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === S.theme));
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (S.theme === 'auto') applyTheme(); });
+
+/* ---------- navegação ---------- */
+const TITLES = {home: '', names: '', mode: '', game: 'Em Trenós', cards: ''};
+let curScreen = 'home';
+function go(name, push = true){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name));
+  curScreen = name;
+  $('backBtn').hidden = name === 'home';
+  $('topTitle').textContent = TITLES[name] || '';
+  if (push) history.pushState({s: name}, '');
+  if (name === 'names'){ $('n0').value = S.names[0]; $('n1').value = S.names[1]; }
+  if (name === 'cards') renderCards();
+  window.scrollTo(0, 0);
+}
+history.replaceState({s: 'home'}, '');
+window.addEventListener('popstate', e => go((e.state && e.state.s) || 'home', false));
+$('backBtn').onclick = () => history.back();
+
+/* ---------- menu ---------- */
+function openMenu(open){ $('menu').hidden = !open; $('menuShade').hidden = !open; }
+$('menuBtn').onclick = () => openMenu($('menu').hidden);
+$('menuShade').onclick = () => openMenu(false);
+$('menu').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.t){ S.theme = t.dataset.t; save(); applyTheme(); return; }
+  const act = t.dataset.act; if (!act) return;
+  openMenu(false);
+  if (act === 'cards') go('cards');
+  if (act === 'export') exportBackup();
+  if (act === 'import') $('fileIn').click();
+  if (act === 'update') checkUpdate();
+});
+$('verTxt').textContent = APP_VERSION;
+
+/* ---------- início, nomes, modo ---------- */
+$('startBtn').onclick = () => go('names');
+$('homeCards').onclick = () => go('cards');
+$('namesNext').onclick = () => {
+  S.names = [$('n0').value.trim(), $('n1').value.trim()]; save();
+  refreshModeNames(); go('mode');
+};
+const G = {mode: 'random', first: 0, current: 0, spinning: false, busy: false, rot: 0};
+const pname = i => S.names[i] || (i === 0 ? 'Ele' : 'Ela');
+function refreshModeNames(){
+  $('first0').textContent = pname(0); $('first1').textContent = pname(1);
+}
+function setMode(m){
+  G.mode = m;
+  $('optRandom').classList.toggle('on', m === 'random');
+  $('optAlt').classList.toggle('on', m === 'alt');
+  $('firstBox').hidden = m !== 'alt';
+}
+function setFirst(i){
+  G.first = i;
+  $('first0').classList.toggle('on', i === 0);
+  $('first1').classList.toggle('on', i === 1);
+}
+$('optRandom').onclick = () => setMode('random');
+$('optAlt').onclick = () => setMode('alt');
+$('first0').onclick = () => setFirst(0);
+$('first1').onclick = () => setFirst(1);
+$('modeGo').onclick = () => { go('game'); startGame(); };
+
+/* ---------- roleta ---------- */
+const ORDER = ['verdade', 'eununca', 'desafio'];
+const SLICE_COL = {verdade: '#2f7d4f', eununca: '#2c5fa8', desafio: '#b82a68'};
+const SLICE_TXT = {verdade: 'Verdade', eununca: 'Eu nunca', desafio: 'Desafio'};
+function pol(r, a){ const rad = a * Math.PI / 180; return [(r * Math.sin(rad)).toFixed(2), (-r * Math.cos(rad)).toFixed(2)]; }
+function buildWheel(){
+  let s = '';
+  for (let i = 0; i < 6; i++){
+    const cat = ORDER[i % 3], a0 = i * 60, a1 = a0 + 60, c = a0 + 30;
+    const o0 = pol(100, a0), o1 = pol(100, a1), i0 = pol(36, a0), i1 = pol(36, a1);
+    s += `<path d="M${i0} L${o0} A100 100 0 0 1 ${o1} L${i1} A36 36 0 0 0 ${i0} Z" fill="${SLICE_COL[cat]}" stroke="var(--card)" stroke-width="2"/>`;
+    s += `<text transform="rotate(${c}) translate(0,-68)" text-anchor="middle" dominant-baseline="middle" fill="#fff7ea" font-family="Georgia,serif" font-weight="700" font-size="12">${SLICE_TXT[cat]}</text>`;
+  }
+  s += `<circle r="100" fill="none" stroke="var(--card)" stroke-width="4"/>`;
+  s += `<circle r="36" fill="var(--bg2)" stroke="var(--card)" stroke-width="3"/>`;
+  s += `<circle r="7" fill="var(--card)"/>`;
+  $('wheel').innerHTML = s;
+}
+buildWheel();
+
+/* ---------- baralhos ---------- */
+function draw(cat){
+  const list = S.cards[cat];
+  if (!list.length) return null;
+  if (cat === 'pesado') return {card: list[rand(list.length)], left: null, last: false};
+  let rem = S.remaining[cat].filter(id => list.some(c => c.id === id));
+  if (!rem.length){
+    rem = shuffle(list.map(c => c.id));
+    const lastId = S.lastDrawn && S.lastDrawn[cat];
+    if (rem.length > 1 && rem[0] === lastId){ const j = 1 + rand(rem.length - 1); [rem[0], rem[j]] = [rem[j], rem[0]]; }
+  }
+  const id = rem.shift();
+  S.remaining[cat] = rem;
+  S.lastDrawn = S.lastDrawn || {}; S.lastDrawn[cat] = id;
+  save();
+  return {card: list.find(c => c.id === id), left: rem.length, last: rem.length === 0};
+}
+
+/* ---------- partida ---------- */
+function turnHTML(i, rolling){
+  const t = $('turn');
+  t.className = 'turn' + (rolling ? ' rolling' : '');
+  t.innerHTML = '';
+  t.append(h('small', {}, rolling ? 'Sorteando a vez…' : 'Vez de'), h('span', {class: 'nm p' + i}, pname(i)));
+}
+function rollWho(done){
+  G.busy = true; $('spinBtn').hidden = true;
+  if (G.mode === 'alt'){
+    G.current = G.current === null ? G.first : 1 - G.current;
+    turnHTML(G.current, false); G.busy = false; $('spinBtn').hidden = false; done && done(); return;
+  }
+  const final = rand(2); let n = 0;
+  const iv = setInterval(() => {
+    turnHTML(n % 2, true); n++;
+    if (n > 10){
+      clearInterval(iv); G.current = final; turnHTML(final, false);
+      G.busy = false; $('spinBtn').hidden = false; done && done();
+    }
+  }, 90);
+}
+function startGame(){
+  $('result').innerHTML = '';
+  G.spinning = false; G.current = null;
+  if (G.mode === 'alt'){ G.current = 1 - G.first; }
+  rollWho();
+}
+function nextTurn(){ $('result').innerHTML = ''; rollWho(); }
+
+function spin(){
+  if (G.spinning || G.busy) return;
+  G.spinning = true;
+  $('spinBtn').hidden = true; $('result').innerHTML = '';
+  const catIdx = rand(3), i = catIdx + 3 * rand(2);
+  const center = i * 60 + 30, jitter = (Math.random() - 0.5) * 36;
+  const base = (((-center - G.rot) % 360) + 360) % 360;
+  G.rot = G.rot + 360 * 5 + base + jitter;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur = reduce ? 0.4 : 4;
+  const w = $('wheel');
+  w.style.transition = `transform ${dur}s cubic-bezier(.12,.6,.1,1)`;
+  w.style.transform = `rotate(${G.rot}deg)`;
+  setTimeout(() => { G.spinning = false; onSpinEnd(ORDER[catIdx]); }, dur * 1000 + 150);
+}
+$('spinBtn').onclick = spin;
+
+function chip(cat){ return h('span', {class: 'chip ' + cat}, CAT_NAME[cat]); }
+function onSpinEnd(cat){
+  const res = $('result'); res.innerHTML = '';
+  if (cat === 'desafio'){
+    res.append(chip('desafio'),
+      h('p', {class: 'hint'}, 'Como você quer o seu desafio?'),
+      h('div', {class: 'row', style: 'width:100%'},
+        h('button', {class: 'btn primary', onclick: () => reveal('desafio')}, 'Carta de desafio'),
+        h('button', {class: 'btn ghost', onclick: () => reveal('pesado')}, 'Desafio pesado')),
+      h('p', {class: 'left'}, '"Pegar a cartinha é opção, agora cumprir..."'));
+  } else reveal(cat);
+}
+function reveal(cat){
+  const res = $('result'); res.innerHTML = '';
+  const r = draw(cat);
+  res.append(chip(cat));
+  if (!r){
+    res.append(h('p', {class: 'hint'}, `A pasta "${CAT_NAME[cat]}" está vazia.`),
+      h('div', {class: 'row', style: 'width:100%'},
+        h('button', {class: 'btn ghost', onclick: () => { curTab = cat; go('cards'); }}, 'Adicionar cartas'),
+        h('button', {class: 'btn primary', onclick: nextTurn}, 'Próxima vez')));
+    return;
+  }
+  res.append(h('div', {class: 'playcard'}, r.card.t));
+  if (r.left !== null) res.append(h('p', {class: 'left'}, r.last ? 'Última carta do monte. Ele será embaralhado de novo.' : `Restam ${r.left} no monte de ${CAT_NAME[cat]}.`));
+  res.append(h('button', {class: 'btn primary big', onclick: nextTurn}, 'Próxima vez'));
+  if (r.last) toast(`Acabou o monte de ${CAT_NAME[cat]}! Vou embaralhar de novo.`);
+}
+
+/* ---------- gerenciador de cartas ---------- */
+let curTab = 'verdade';
+function renderCards(){
+  const tabs = $('tabs'); tabs.innerHTML = '';
+  CATS.forEach(c => tabs.append(h('button', {class: 'tab' + (c.k === curTab ? ' on' : ''), onclick: () => { curTab = c.k; renderCards(); }}, `${c.n} (${S.cards[c.k].length})`)));
+  const ul = $('cardList'); ul.innerHTML = '';
+  const list = S.cards[curTab];
+  if (!list.length) ul.append(h('li', {class: 'empty', style: 'display:block'}, 'Nenhuma carta nessa pasta ainda.'));
+  list.forEach(c => ul.append(h('li', {},
+    h('button', {class: 'txt', onclick: () => editCard(c)}, c.t),
+    h('button', {class: 'del', 'aria-label': 'Apagar', onclick: () => askDelete(c)}, '✕'))));
+  updateAddNote();
+}
+function parseLines(){
+  const seen = new Set(S.cards[curTab].map(c => c.t.toLowerCase()));
+  const out = [];
+  $('addBox').value.split('\n').map(s => s.trim()).filter(Boolean).forEach(t => {
+    t = t.slice(0, 600);
+    if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); out.push(t); }
+  });
+  return out;
+}
+function updateAddNote(){
+  const n = parseLines().length;
+  $('addBtn').disabled = n === 0;
+  $('addBtn').textContent = n ? `Adicionar ${n} ${n === 1 ? 'carta' : 'cartas'} em ${CAT_NAME[curTab]}` : 'Adicionar cartas';
+  $('addNote').textContent = `Pasta atual: ${CAT_NAME[curTab]}. Cartas repetidas são ignoradas.`;
+}
+$('addBox').addEventListener('input', updateAddNote);
+$('addBtn').onclick = () => {
+  const lines = parseLines(); if (!lines.length) return;
+  lines.forEach(t => {
+    const c = {id: uid(), t};
+    S.cards[curTab].push(c);
+    if (curTab !== 'pesado'){ const r = S.remaining[curTab]; r.splice(rand(r.length + 1), 0, c.id); }
+  });
+  save(); $('addBox').value = ''; renderCards();
+  toast(`${lines.length} ${lines.length === 1 ? 'carta adicionada' : 'cartas adicionadas'}!`);
+};
+function askDelete(c){
+  modal({title: 'Apagar carta?', text: c.t, buttons: [
+    {label: 'Cancelar'},
+    {label: 'Apagar', primary: true, onClick: () => {
+      S.cards[curTab] = S.cards[curTab].filter(x => x.id !== c.id);
+      S.remaining[curTab] = S.remaining[curTab].filter(id => id !== c.id);
+      save(); renderCards();
+    }}]});
+}
+function editCard(c){
+  const ta = h('textarea', {}); ta.value = c.t;
+  modal({title: 'Editar carta', node: ta, buttons: [
+    {label: 'Cancelar'},
+    {label: 'Salvar', primary: true, onClick: () => {
+      const v = ta.value.trim().slice(0, 600);
+      if (!v){ toast('A carta não pode ficar vazia.'); return false; }
+      c.t = v; save(); renderCards();
+    }}]});
+  setTimeout(() => ta.focus(), 50);
+}
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  const cards = {}; CATS.forEach(c => cards[c.k] = S.cards[c.k].map(x => x.t));
+  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), names: S.names, theme: S.theme, cards};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = h('a', {href: URL.createObjectURL(blob), download: `em-trenos-backup-${new Date().toISOString().slice(0, 10)}.json`});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Backup baixado.');
+}
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let incoming;
+  try{
+    const obj = JSON.parse(await f.text());
+    if (!obj || typeof obj.cards !== 'object') throw 0;
+    incoming = {};
+    let total = 0;
+    CATS.forEach(c => {
+      const arr = Array.isArray(obj.cards[c.k]) ? obj.cards[c.k] : [];
+      incoming[c.k] = arr.map(x => typeof x === 'string' ? x : x && x.t).filter(t => typeof t === 'string' && t.trim()).map(t => t.trim().slice(0, 600));
+      total += incoming[c.k].length;
+    });
+    if (!total) throw 0;
+  }catch(err){ toast('Esse arquivo não parece um backup do Em Trenós.'); return; }
+  const total = CATS.reduce((n, c) => n + incoming[c.k].length, 0);
+  modal({title: 'Importar backup', text: `O arquivo tem ${total} cartas. Mesclar mantém as suas e adiciona as novas. Substituir apaga as atuais.`, buttons: [
+    {label: 'Cancelar'},
+    {label: 'Mesclar', primary: true, onClick: () => applyImport(incoming, false)},
+    {label: 'Substituir', onClick: () => applyImport(incoming, true)}]});
+});
+function applyImport(inc, replace){
+  CATS.forEach(c => {
+    if (replace){ S.cards[c.k] = []; S.remaining[c.k] = []; }
+    const seen = new Set(S.cards[c.k].map(x => x.t.toLowerCase()));
+    inc[c.k].forEach(t => {
+      if (seen.has(t.toLowerCase())) return;
+      seen.add(t.toLowerCase());
+      const card = {id: uid(), t}; S.cards[c.k].push(card);
+      if (c.k !== 'pesado'){ const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
+    });
+  });
+  save(); if (curScreen === 'cards') renderCards();
+  toast('Backup importado!');
+}
+
+/* ---------- atualização do app ---------- */
+let swReg = null;
+function showUpdate(worker){
+  $('updateBar').hidden = false;
+  $('updateBtn').onclick = () => { $('updateBtn').textContent = 'Atualizando…'; worker.postMessage({type: 'SKIP_WAITING'}); };
+}
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    swReg = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing; if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
+      });
+    });
+    reg.update().catch(() => {});
+  }).catch(() => {});
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
+}
+async function checkUpdate(){
+  if (!swReg){ toast('Verificação indisponível aqui. Abra o app pelo endereço do GitHub Pages.'); return; }
+  try{
+    await swReg.update();
+    if (swReg.waiting){ showUpdate(swReg.waiting); toast('Tem versão nova! Toque em Atualizar.'); }
+    else if (swReg.installing) toast('Baixando a nova versão…');
+    else toast('Você já está na versão mais recente.');
+  }catch(e){ toast('Sem conexão para verificar agora.'); }
+}
+
+applyTheme();
+refreshModeNames();
+</script>
+</body>
+</html>
