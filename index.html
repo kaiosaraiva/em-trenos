@@ -35,17 +35,26 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
 
+/* ícones (naipes e chama) */
+.ic{display:inline-flex;vertical-align:-.15em;flex:0 0 auto}
+.ic.verdade{color:#4aa874}.ic.eununca{color:#5b8fe0}.ic.desafio{color:#d6538a}.ic.pesado{color:#c8394f}
+.chip .ic,.fbtn .ic,.tab.on .ic{color:#fff7ea}
+
 /* barra de cima */
 .top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;min-height:56px}
 .top-title{font-family:Georgia,serif;font-size:1.05rem;opacity:.9}
+.hdr-right{display:flex;gap:2px}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;font-size:1.7rem;line-height:1;display:grid;place-items:center}
 .icon-btn:active{background:var(--line)}
 .icon-btn[hidden]{display:block;visibility:hidden}
+.icon-btn svg{width:22px;height:22px;fill:currentColor;opacity:.85}
 
-/* aviso de atualização */
+/* avisos no topo (atualização e backup) */
 .update{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 6px;padding:10px 12px;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-size:.95rem}
 .update[hidden]{display:none}
 .update button{border:0;border-radius:8px;padding:8px 14px;background:var(--accent-fg);color:var(--accent);font-weight:700}
+.update button.sec{background:transparent;color:var(--accent-fg);border:1px solid var(--accent-fg);margin-left:6px}
+.bbtns{display:flex;flex:0 0 auto}
 
 main{flex:1;display:flex;flex-direction:column;padding:0 18px 28px}
 .screen{display:none;flex:1;flex-direction:column;animation:fade .25s ease}
@@ -62,10 +71,12 @@ h1{font-size:2.4rem;letter-spacing:.5px}
 .btn.primary{background:var(--accent);color:var(--accent-fg)}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--fg)}
 .btn.big{font-size:1.15rem;padding:16px 34px;min-width:220px}
+.btn.sm{padding:8px 14px;font-size:.88rem;border-radius:10px}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn[hidden]{display:none}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .row>.btn{flex:1 1 140px}
+.linkbtn{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:.9rem;padding:6px 10px}
 
 /* nomes */
 .stack{display:flex;flex-direction:column;gap:16px;margin-top:8px}
@@ -78,6 +89,12 @@ h1{font-size:2.4rem;letter-spacing:.5px}
 h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 /* modo */
+.lbl{margin:14px 4px 6px;color:var(--muted);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:9px 4px;font-size:.9rem}
+.seg button.on{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.seg.big{border-radius:14px;border-width:2px}
+.seg.big button{padding:14px 4px;font-size:1.05rem}
 .opt{width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--bg2);border:2px solid var(--line);display:block}
 .opt b{display:block;font-size:1.05rem;margin-bottom:2px}
 .opt span{color:var(--muted);font-size:.92rem}
@@ -89,44 +106,69 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .pill.pink.on{background:var(--pink);border-color:var(--pink);color:#fff}
 
 /* jogo */
-.turn{text-align:center;font-family:Georgia,serif;font-size:1.5rem;margin:4px 0 8px;min-height:2.2rem}
+.turn{text-align:center;font-family:Georgia,serif;font-size:1.5rem;margin:4px 0 4px;min-height:2.2rem}
 .turn small{display:block;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .turn .nm{font-weight:700}
 .turn .nm.p0{color:var(--blue)} .turn .nm.p1{color:var(--pink)}
 .turn.rolling .nm{opacity:.8}
+.counters{display:flex;justify-content:center;gap:16px;margin:0 0 8px;font-size:.85rem;color:var(--muted)}
+.cnt{display:inline-flex;align-items:center;gap:5px}
 .wheel-wrap{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 14px}
 .wheel-wrap svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
 .pointer{position:absolute;left:50%;top:-10px;width:0;height:0;transform:translateX(-50%);
   border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--accent);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.free{display:grid;gap:12px;margin:10px 0 14px}
+.free[hidden]{display:none}
+.fbtn{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;border-radius:18px;border:0;color:#fff7ea;font-family:Georgia,serif;font-size:1.3rem;font-weight:700;box-shadow:var(--shadow);text-align:left}
+.fbtn:active{transform:scale(.98)}
+.fbtn.verdade{background:#2f7d4f}.fbtn.eununca{background:#2c5fa8}.fbtn.desafio{background:#b82a68}
 .result{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.chip{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:700;letter-spacing:.04em;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:999px;font-weight:700;letter-spacing:.04em;color:#fff}
 .chip.verdade{background:#2f7d4f}.chip.eununca{background:#2c5fa8}.chip.desafio{background:#b82a68}.chip.pesado{background:#7a0f25}
 .hint{margin:0;color:var(--muted);font-size:.95rem}
-.playcard{width:100%;background:var(--card);color:var(--card-fg);border-radius:20px;padding:26px 22px;box-shadow:var(--shadow);font-family:Georgia,serif;font-size:1.3rem;line-height:1.45;text-align:center;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.playcard{position:relative;width:100%;background:var(--card);color:var(--card-fg);border-radius:20px;padding:40px 28px;box-shadow:var(--shadow);font-family:Georgia,serif;font-size:1.3rem;line-height:1.45;text-align:center;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.playcard .corner{position:absolute}
+.playcard .corner.tl{top:12px;left:14px}
+.playcard .corner.br{bottom:12px;right:14px;transform:rotate(180deg)}
+.playcard.pesado .corner.br{transform:none}
+.playcard .ic.verdade{color:#2f7d4f}.playcard .ic.eununca{color:#2c5fa8}.playcard .ic.desafio{color:#b82a68}.playcard .ic.pesado{color:#7a0f25}
 @keyframes pop{from{opacity:0;transform:scale(.9) rotate(-1.5deg)}to{opacity:1;transform:none}}
 .left{margin:0;color:var(--muted);font-size:.85rem}
+
+/* temporizador */
+.timer{width:100%;background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:14px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tlabel{color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.tdisp{font-family:Georgia,serif;font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.timer.done{border-color:var(--accent);animation:blink .7s ease 3}
+.timer.done .tdisp{color:var(--accent)}
+@keyframes blink{50%{background:color-mix(in srgb,var(--accent) 35%,var(--bg2))}}
+.timer .row{width:100%}
 
 /* cartas (gerenciador) */
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem;white-space:nowrap}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem;white-space:nowrap}
 .tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto}
+.list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow-y:auto}
 .list li{display:flex;align-items:flex-start;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px 10px 12px}
 .list .txt{flex:1;text-align:left;background:none;border:0;padding:0;font-size:.95rem;line-height:1.35;word-break:break-word}
 .list .del{border:0;background:transparent;font-size:1.2rem;width:34px;height:30px;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:18px 8px}
-.tag{align-self:center;flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;font-size:.76rem;white-space:nowrap;color:var(--muted)}
+.tag{align-self:center;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;font-size:.76rem;white-space:nowrap;color:var(--muted)}
 .tag.ele{border-color:var(--blue);color:var(--blue)}
 .tag.ela{border-color:var(--pink);color:var(--pink)}
 .tag.desafio{border-color:#b82a68;color:#d6538a}
 .tag.verdade{border-color:#2f7d4f;color:#4aa874}
-.destbox{margin:0 0 10px}
-.destbox p{margin:0 0 6px 4px;color:var(--muted);font-size:.88rem}
-.destbox .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.destbox .seg button{flex:1;border:0;background:transparent;padding:10px 4px;font-size:.92rem}
-.destbox .seg button.on{background:var(--accent);color:var(--accent-fg);font-weight:700}
-.destbox[hidden]{display:none}
+.tag.time{border-color:var(--line);color:var(--fg)}
+.deckline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;color:var(--muted);font-size:.85rem}
+.deckline[hidden]{display:none}
+.destbox,.timebox{margin:0 0 10px}
+.destbox p,.timebox p{margin:0 0 6px 4px;color:var(--muted);font-size:.88rem}
+.destbox .seg button{padding:10px 4px;font-size:.92rem}
+.destbox[hidden],.timebox[hidden]{display:none}
+.trow{display:flex;align-items:center;gap:8px}
+.trow input{width:84px;padding:10px 12px;border-radius:12px;font:inherit;color:var(--fg);background:var(--bg2);border:2px solid var(--line);outline:none;text-align:center}
+.trow input:focus{border-color:var(--accent)}
 .addbox{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border-radius:14px;font:inherit;color:var(--fg);background:var(--bg2);border:2px solid var(--line);outline:none}
 .addbox:focus{border-color:var(--accent)}
 .note{color:var(--muted);font-size:.85rem;margin:6px 4px 10px}
@@ -134,25 +176,35 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 /* menu */
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .shade[hidden]{display:none}
-.menu{position:fixed;top:calc(env(safe-area-inset-top) + 58px);right:12px;width:min(300px,calc(100vw - 24px));background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:21;padding:6px;animation:fade .15s ease}
+.menu{position:fixed;top:calc(env(safe-area-inset-top) + 58px);right:12px;width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:21;padding:6px;animation:fade .15s ease}
 .menu[hidden]{display:none}
 .menu>button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:13px 12px;border-radius:10px}
+.menu>button[hidden]{display:none}
 .menu>button:active{background:var(--line)}
 .menu-row{padding:8px 12px 10px}
 .menu-row>span{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{flex:1;border:0;background:transparent;padding:9px 4px;font-size:.9rem}
-.seg button.on{background:var(--accent);color:var(--accent-fg);font-weight:700}
 .menu-ver{padding:8px 12px 10px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);margin-top:4px}
 
 /* modal e aviso */
-.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);z-index:31;padding:20px;animation:pop .25s ease}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow-y:auto;background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);z-index:31;padding:20px;animation:pop .25s ease}
 .modal h3{margin-bottom:10px;font-size:1.2rem}
 .modal p{margin:0 0 14px;color:var(--muted)}
-.modal textarea{width:100%;min-height:110px;margin-bottom:14px;padding:12px;border-radius:12px;font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);outline:none}
+.modal textarea{width:100%;min-height:110px;margin-bottom:12px;padding:12px;border-radius:12px;font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);outline:none}
+.modal .timebox{margin-bottom:14px}
 .modal-shade{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:.92rem;opacity:0;pointer-events:none;transition:all .25s;z-index:40;max-width:calc(100vw - 32px);text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:.92rem;opacity:0;pointer-events:none;transition:all .25s;z-index:200;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* modo discreto: calculadora */
+.calc{position:fixed;inset:0;z-index:100;background:#1c1c1e;color:#fff;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.calc[hidden]{display:none}
+.calc-disp{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:20px 26px;font-size:4rem;font-weight:300;overflow:hidden;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 14px 22px;max-width:480px;width:100%;margin:0 auto}
+.calc-grid button{border:0;border-radius:50px;height:68px;font-size:1.7rem;background:#333336;color:#fff}
+.calc-grid button:active{filter:brightness(1.4)}
+.calc-grid .fn{background:#a5a5a8;color:#000}
+.calc-grid .op{background:#ff9f0a}
+.calc-grid .zero{grid-column:span 2}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -161,12 +213,19 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
   <header class="top">
     <button class="icon-btn" id="backBtn" aria-label="Voltar" hidden>‹</button>
     <span class="top-title" id="topTitle"></span>
-    <button class="icon-btn" id="menuBtn" aria-label="Menu">⋮</button>
+    <span class="hdr-right">
+      <button class="icon-btn" id="hideBtn" aria-label="Esconder a tela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg></button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">⋮</button>
+    </span>
   </header>
 
   <div class="update" id="updateBar" hidden>
     <span>Nova versão disponível</span>
     <button id="updateBtn">Atualizar</button>
+  </div>
+  <div class="update" id="backupBar" hidden>
+    <span>Faz um tempo que você não faz backup das cartas.</span>
+    <span class="bbtns"><button id="bkNow">Exportar</button><button class="sec" id="bkLater">Depois</button></span>
   </div>
 
   <main>
@@ -177,6 +236,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
         <h1>Em Trenós</h1>
         <p class="sub">Cartas, roleta e a vez de cada um.</p>
         <button class="btn primary big" id="startBtn">Iniciar</button>
+        <button class="btn ghost" id="contBtn" hidden>Continuar partida</button>
         <button class="btn ghost" id="homeCards">Minhas cartas</button>
       </div>
     </section>
@@ -197,9 +257,12 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
     <!-- MODO -->
     <section class="screen" id="mode">
-      <h2 class="title">Quem pega a carta?</h2>
-      <p class="sub">Escolha como a vez vai ser decidida.</p>
-      <div class="stack">
+      <h2 class="title">Como vai ser?</h2>
+      <p class="lbl">Como jogar</p>
+      <div class="seg big" id="playSeg"><button class="on" data-p="roleta">Roleta</button><button data-p="livre">Livre</button></div>
+      <p class="sub" id="playDesc" style="margin:8px 4px 0;font-size:.9rem"></p>
+      <p class="lbl" style="margin-top:20px">Quem pega a carta?</p>
+      <div class="stack" style="margin-top:0">
         <button class="opt on" id="optRandom"><b>Aleatório</b><span>O dadinho decide a cada rodada.</span></button>
         <button class="opt" id="optAlt"><b>Alternado</b><span>Um, depois o outro, sucessivamente.</span></button>
         <div class="first" id="firstBox" hidden>
@@ -214,8 +277,12 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
     <!-- JOGO -->
     <section class="screen" id="game">
       <div class="turn" id="turn"></div>
-      <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" aria-label="Roleta"></svg></div>
-      <div class="row" style="margin-bottom:14px"><button class="btn primary big" id="spinBtn">Girar a roleta</button></div>
+      <div class="counters" id="counters"></div>
+      <div id="roletaBox">
+        <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" aria-label="Roleta"></svg></div>
+        <div class="row" style="margin-bottom:14px"><button class="btn primary big" id="spinBtn">Girar a roleta</button></div>
+      </div>
+      <div class="free" id="freeBox" hidden></div>
       <div class="result" id="result"></div>
     </section>
 
@@ -224,7 +291,12 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
       <h2 class="title">Minhas cartas</h2>
       <div class="tabs" id="tabs"></div>
       <ul class="list" id="cardList"></ul>
+      <div class="deckline" id="deckLine"><span id="deckTxt"></span><button class="btn ghost sm" id="reshuffleBtn">Embaralhar monte</button></div>
       <div class="destbox" id="destBox" hidden><p id="destLabel"></p><div class="seg" id="destSeg"></div></div>
+      <div class="timebox" id="timeBox" hidden>
+        <p>Tempo (opcional). Em branco: o app lê do texto, tipo "1 minuto".</p>
+        <div class="trow"><input id="tMin" type="number" min="0" max="60" inputmode="numeric" placeholder="min"><span>:</span><input id="tSec" type="number" min="0" max="59" inputmode="numeric" placeholder="seg"></div>
+      </div>
       <textarea class="addbox" id="addBox" placeholder="Escreva as cartas novas. Cada Enter é uma carta."></textarea>
       <p class="note" id="addNote"></p>
       <button class="btn primary" id="addBtn" disabled>Adicionar cartas</button>
@@ -240,6 +312,10 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
       <button data-t="dark">Escuro</button><button data-t="light">Claro</button><button data-t="auto">Sistema</button>
     </div>
   </div>
+  <button data-act="sound" id="soundBtn"></button>
+  <button data-act="vib" id="vibBtn"></button>
+  <button data-act="hide">Modo discreto (segure o visor para voltar)</button>
+  <button data-act="end" id="endBtn" hidden>Encerrar partida</button>
   <button data-act="export">Exportar backup</button>
   <button data-act="import">Importar backup</button>
   <button data-act="update">Verificar atualização</button>
@@ -249,9 +325,21 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 <div id="modalRoot"></div>
 <div id="toast" role="status"></div>
 
+<!-- modo discreto: calculadora -->
+<div class="calc" id="calc" hidden>
+  <div class="calc-disp" id="calcDisp">0</div>
+  <div class="calc-grid" id="calcGrid">
+    <button class="fn" data-k="C">C</button><button class="fn" data-k="⌫">⌫</button><button class="fn" data-k="÷">÷</button><button class="op" data-k="×">×</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="−">−</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="+">+</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="=">=</button>
+    <button class="zero" data-k="0">0</button><button data-k=",">,</button><span></span>
+  </div>
+</div>
+
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -274,6 +362,41 @@ function h(tag, props, ...kids){
   for (const c of kids.flat()){ if (c == null) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
   return e;
 }
+
+/* ---------- ícones: copas, ouros, espadas e chama ---------- */
+const ICON = {
+  verdade: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  eununca: 'M12 2L20.5 12 12 22 3.5 12z',
+  desafio: 'M12 2C9.5 5.6 4 8.9 4 13.2c0 2.4 1.9 4.3 4.2 4.3 1.2 0 2.2-.5 2.9-1.3-.2 1.9-.9 3.6-2.6 5.3h6.9c-1.7-1.7-2.4-3.4-2.6-5.3.7.8 1.7 1.3 2.9 1.3 2.3 0 4.2-1.9 4.2-4.3C20 8.9 14.5 5.6 12 2z',
+  pesado: 'M19.48 12.35c-1.57-4.08-7.16-4.3-5.81-10.23.1-.44-.37-.78-.75-.55C9.29 3.71 6.68 8 8.87 13.62c.18.46-.36.89-.75.59-1.81-1.37-2-3.34-1.84-4.75.06-.52-.62-.77-.91-.34C4.69 10.16 4 11.84 4 14.37c.38 5.6 5.11 7.32 6.81 7.54 2.43.31 5.06-.14 6.95-1.87 2.08-1.93 2.84-5.01 1.72-7.69zm-9.28 5.03c1.44-.35 2.18-1.39 2.38-2.31.33-1.43-.96-2.83-.09-5.09.33 1.87 3.27 3.04 3.27 5.08.08 2.53-2.66 4.7-5.56 2.32z'
+};
+function icon(cat, size){
+  const s = document.createElement('span');
+  s.className = 'ic ' + cat;
+  s.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor" aria-hidden="true"><path d="${ICON[cat]}"/></svg>`;
+  return s;
+}
+
+/* ---------- tempo lido do texto ("1 minuto", "30 segundos", "um minuto e meio"...) ---------- */
+const NUMW = {um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9,
+  dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19,
+  vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50};
+const ONES = 'um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove';
+const TIME_RE = new RegExp('(?<![a-zà-ú\\d])(\\d+|(?:vinte|trinta|quarenta|cinquenta)(?:\\s+e\\s+(?:' + ONES + '))?|dezesseis|dezessete|dezoito|dezenove|onze|doze|treze|quatorze|catorze|quinze|dez|' + ONES + ')\\s*(minutos?|min|segundos?|seg)(?![a-zà-ú])', 'gi');
+const numVal = w => /^\d+$/.test(w) ? parseInt(w, 10) : w.split(/\s+e\s+/).reduce((a, p) => a + (NUMW[p] || 0), 0);
+function parseTime(text){
+  const s = String(text).toLowerCase();
+  let total = 0, m;
+  if (/meio minuto/.test(s)) total += 30;
+  if (/minutos? e meio/.test(s)) total += 30;
+  TIME_RE.lastIndex = 0;
+  while ((m = TIME_RE.exec(s))){
+    const n = numVal(m[1]);
+    total += /^m/.test(m[2]) ? n * 60 : n;
+  }
+  return Math.min(total, 3600);
+}
+const fmtTime = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 /* ---------- dados salvos ---------- */
 const SEED = {
@@ -345,17 +468,25 @@ const SEED_11 = {
     {t: 'Eu nunca fiquei com alguém no primeiro dia em que a gente se conheceu.', to: 'desafio'}
   ]
 };
-function mkCard(cat, t, meta){
+/* o = {to, for, sec, sa}. Em desafio e desafio pesado, sec = tempo em segundos (0 = sem temporizador); sa=false quando foi digitado à mão. */
+function mkCard(cat, t, o){
+  o = o || {};
   const c = {id: uid(), t};
-  if (cat === 'eununca') c.to = meta === 'desafio' ? 'desafio' : 'verdade';
-  if (cat === 'pesado') c.for = (meta === 'ele' || meta === 'ela') ? meta : 'geral';
+  if (cat === 'eununca') c.to = o.to === 'desafio' ? 'desafio' : 'verdade';
+  if (cat === 'pesado') c.for = (o.for === 'ele' || o.for === 'ela') ? o.for : 'geral';
+  if (cat === 'desafio' || cat === 'pesado'){
+    if (typeof o.sec === 'number' && o.sa === false){ c.sec = Math.max(0, Math.min(3600, Math.round(o.sec))); c.sa = false; }
+    else { c.sec = parseTime(t); c.sa = true; }
+  }
   return c;
 }
 function freshState(){
   const cards = {}, remaining = {};
   for (const c of CATS){ cards[c.k] = SEED[c.k].map(t => mkCard(c.k, t)); remaining[c.k] = shuffle(cards[c.k].map(x => x.id)); }
-  return {cards, remaining, names: ['', ''], theme: 'dark', seeded: {}};
+  return {cards, remaining, theme: 'dark', seeded: {}, sound: true, vibrate: true, since: Date.now(), dirty: 0, lastBackup: null, snooze: 0, game: null};
 }
+const GAME_TTL = 12 * 3600 * 1000;   // partida salva expira em 12 horas
+let TIMER_MIG = 0;                   // quantas cartas ganharam temporizador ao atualizar
 function normalize(r){
   if (!r.remaining || typeof r.remaining !== 'object') r.remaining = {};
   for (const c of CATS){
@@ -363,12 +494,22 @@ function normalize(r){
     r.cards[c.k].forEach(x => {
       if (c.k === 'eununca' && x.to !== 'verdade' && x.to !== 'desafio') x.to = 'verdade';
       if (c.k === 'pesado' && !['geral', 'ele', 'ela'].includes(x.for)) x.for = 'geral';
+      if ((c.k === 'desafio' || c.k === 'pesado') && typeof x.sec !== 'number'){
+        x.sec = parseTime(x.t); x.sa = true; if (x.sec > 0) TIMER_MIG++;
+      }
     });
     if (!Array.isArray(r.remaining[c.k])) r.remaining[c.k] = shuffle(r.cards[c.k].map(x => x.id));
   }
-  if (!Array.isArray(r.names)) r.names = ['', ''];
+  delete r.names;   // os nomes nunca ficam gravados
   if (!['dark', 'light', 'auto'].includes(r.theme)) r.theme = 'dark';
   if (!r.seeded || typeof r.seeded !== 'object') r.seeded = {};
+  if (r.sound !== false) r.sound = true;
+  if (r.vibrate !== false) r.vibrate = true;
+  if (typeof r.since !== 'number') r.since = Date.now();
+  if (typeof r.dirty !== 'number') r.dirty = 0;
+  if (typeof r.lastBackup !== 'number') r.lastBackup = null;
+  if (typeof r.snooze !== 'number') r.snooze = 0;
+  if (!r.game || typeof r.game !== 'object' || typeof r.game.ts !== 'number' || Date.now() - r.game.ts > GAME_TTL) r.game = null;
   return r;
 }
 function load(){
@@ -390,7 +531,7 @@ function addSeeds(version, seeds){
       const t = typeof item === 'string' ? item : item.t;
       if (seen.has(t.toLowerCase())) return;
       seen.add(t.toLowerCase());
-      const card = mkCard(c.k, t, typeof item === 'string' ? null : item.to);
+      const card = mkCard(c.k, t, typeof item === 'string' ? {} : {to: item.to});
       S.cards[c.k].push(card);
       if (c.k !== 'pesado'){ const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
       n++;
@@ -404,14 +545,17 @@ function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
 }
+/* conta alterações nas cartas desde o último backup (para o lembrete) */
+function changed(n){ S.dirty = (S.dirty || 0) + (n || 1); save(); }
 save();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- avisos e janelas ---------- */
 let toastTimer;
 function toast(msg){
+  if (!$('calc').hidden) return;   // no modo discreto nenhum aviso aparece por cima da calculadora
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
 }
 function modal({title, text, node, buttons}){
   const root = $('modalRoot');
@@ -436,6 +580,20 @@ function applyTheme(){
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (S.theme === 'auto') applyTheme(); });
 
+/* ---------- tela sempre acesa durante o jogo ---------- */
+let wakeLock = null;
+async function keepAwake(on){
+  try{
+    if (on){
+      if ('wakeLock' in navigator && !wakeLock){
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } else if (wakeLock){ const w = wakeLock; wakeLock = null; await w.release(); }
+  }catch(e){ wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && curScreen === 'game') keepAwake(true); });
+
 /* ---------- navegação ---------- */
 const TITLES = {home: '', names: '', mode: '', game: 'Em Trenós', cards: ''};
 let curScreen = 'home';
@@ -445,8 +603,12 @@ function go(name, push = true){
   $('backBtn').hidden = name === 'home';
   $('topTitle').textContent = TITLES[name] || '';
   if (push) history.pushState({s: name}, '');
-  if (name === 'names'){ $('n0').value = S.names[0]; $('n1').value = S.names[1]; }
+  if (name === 'names'){ $('n0').value = ''; $('n1').value = ''; }   // nomes sempre começam vazios
+  if (name === 'home'){ $('contBtn').hidden = !gameValid(); checkBackup(); }
   if (name === 'cards') renderCards();
+  if (name === 'game') renderCounters();
+  keepAwake(name === 'game');
+  if (name !== 'game') stopTimer();
   window.scrollTo(0, 0);
 }
 history.replaceState({s: 'home'}, '');
@@ -454,15 +616,24 @@ window.addEventListener('popstate', e => go((e.state && e.state.s) || 'home', fa
 $('backBtn').onclick = () => history.back();
 
 /* ---------- menu ---------- */
-function openMenu(open){ $('menu').hidden = !open; $('menuShade').hidden = !open; }
+function refreshMenu(){
+  $('soundBtn').textContent = 'Som do temporizador: ' + (S.sound ? 'ligado' : 'desligado');
+  $('vibBtn').textContent = 'Vibração: ' + (S.vibrate ? 'ligada' : 'desligada');
+  $('endBtn').hidden = !gameValid();
+}
+function openMenu(open){ if (open) refreshMenu(); $('menu').hidden = !open; $('menuShade').hidden = !open; }
 $('menuBtn').onclick = () => openMenu($('menu').hidden);
 $('menuShade').onclick = () => openMenu(false);
 $('menu').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.t){ S.theme = t.dataset.t; save(); applyTheme(); return; }
   const act = t.dataset.act; if (!act) return;
+  if (act === 'sound'){ S.sound = !S.sound; save(); refreshMenu(); if (S.sound){ unlockAudio(); beep(); } return; }
+  if (act === 'vib'){ S.vibrate = !S.vibrate; save(); refreshMenu(); if (S.vibrate) buzz(); return; }
   openMenu(false);
   if (act === 'cards') go('cards');
+  if (act === 'hide') showCalc();
+  if (act === 'end') endGame();
   if (act === 'export') exportBackup();
   if (act === 'import') $('fileIn').click();
   if (act === 'update') checkUpdate();
@@ -470,17 +641,31 @@ $('menu').addEventListener('click', e => {
 $('verTxt').textContent = APP_VERSION;
 
 /* ---------- início, nomes, modo ---------- */
+const G = {play: 'roleta', mode: 'random', first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0};
+const pname = i => G.names[i] || (i === 0 ? 'Ele' : 'Ela');
+const GAME_TTL_OK = g => !!g && Date.now() - g.ts < GAME_TTL;
+function gameValid(){ return GAME_TTL_OK(S.game); }
 $('startBtn').onclick = () => go('names');
 $('homeCards').onclick = () => go('cards');
+$('contBtn').onclick = () => continueGame();
 $('namesNext').onclick = () => {
-  S.names = [$('n0').value.trim(), $('n1').value.trim()]; save();
+  G.names = [$('n0').value.trim(), $('n1').value.trim()];
   refreshModeNames(); go('mode');
 };
-const G = {mode: 'random', first: 0, current: 0, spinning: false, busy: false, rot: 0};
-const pname = i => S.names[i] || (i === 0 ? 'Ele' : 'Ela');
 function refreshModeNames(){
   $('first0').textContent = pname(0); $('first1').textContent = pname(1);
 }
+const PLAY_DESC = {
+  roleta: 'A roleta sorteia a categoria: verdade, desafio ou eu nunca.',
+  livre: 'Quem está na vez escolhe a categoria: verdade, desafio ou eu nunca.'
+};
+function setPlay(p){
+  G.play = p;
+  document.querySelectorAll('#playSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  $('playDesc').textContent = PLAY_DESC[p];
+}
+document.querySelectorAll('#playSeg button').forEach(b => b.onclick = () => setPlay(b.dataset.p));
+setPlay('roleta');
 function setMode(m){
   G.mode = m;
   $('optRandom').classList.toggle('on', m === 'random');
@@ -547,8 +732,110 @@ function draw(cat){
   save();
   return {card: list.find(c => c.id === id), left: rem.length, last: rem.length === 0};
 }
+function remCount(cat){
+  const list = S.cards[cat], ids = new Set(list.map(c => c.id));
+  return [S.remaining[cat].filter(id => ids.has(id)).length, list.length];
+}
+function renderCounters(){
+  const box = $('counters'); box.innerHTML = '';
+  ['verdade', 'desafio', 'eununca'].forEach(cat => {
+    const [r, t] = remCount(cat);
+    box.append(h('span', {class: 'cnt', title: CAT_NAME[cat] + ': ' + r + ' de ' + t}, icon(cat, 14), `${r}/${t}`));
+  });
+}
+
+/* ---------- som, vibração e temporizador ---------- */
+let actx = null;
+function unlockAudio(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  }catch(e){}
+}
+function beep(){
+  if (!S.sound) return;
+  try{
+    unlockAudio(); if (!actx) return;
+    const t0 = actx.currentTime;
+    [0, 0.35, 0.7].forEach((d, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = i === 2 ? 1046 : 880;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(0.4, t0 + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.28);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0 + d); o.stop(t0 + d + 0.3);
+    });
+  }catch(e){}
+}
+function buzz(){ if (S.vibrate && navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 800]); }
+
+let timerCleanup = null;
+function stopTimer(){ if (timerCleanup){ timerCleanup(); timerCleanup = null; } }
+function timerNode(sec){
+  stopTimer();
+  let left = sec * 1000, end = 0, iv = null, state = 'idle';
+  const disp = h('div', {class: 'tdisp'}, fmtTime(left));
+  const main = h('button', {class: 'btn primary'}, 'Iniciar temporizador');
+  const reset = h('button', {class: 'btn ghost', hidden: true}, 'Reiniciar');
+  const box = h('div', {class: 'timer'}, h('div', {class: 'tlabel'}, 'Temporizador'), disp, h('div', {class: 'row'}, main, reset));
+  const stopIv = () => { if (iv){ clearInterval(iv); iv = null; } };
+  function finish(){
+    stopIv(); left = 0; state = 'done';
+    disp.textContent = 'Tempo!'; box.classList.add('done');
+    main.hidden = true; reset.hidden = false;
+    beep(); buzz();
+  }
+  function tick(){ left = end - Date.now(); if (left <= 0) finish(); else disp.textContent = fmtTime(left); }
+  main.onclick = () => {
+    unlockAudio();
+    if (state === 'idle' || state === 'paused'){
+      state = 'running'; end = Date.now() + left; iv = setInterval(tick, 200);
+      main.textContent = 'Pausar'; reset.hidden = false; box.classList.remove('done');
+    } else if (state === 'running'){
+      left = end - Date.now(); stopIv(); state = 'paused'; main.textContent = 'Continuar';
+    }
+  };
+  reset.onclick = () => {
+    stopIv(); left = sec * 1000; state = 'idle';
+    disp.textContent = fmtTime(left); main.hidden = false; main.textContent = 'Iniciar temporizador';
+    reset.hidden = true; box.classList.remove('done');
+  };
+  timerCleanup = stopIv;
+  return box;
+}
 
 /* ---------- partida ---------- */
+function saveGame(){
+  S.game = {names: G.names, play: G.play, mode: G.mode, first: G.first, current: G.current, ts: Date.now()};
+  save();
+}
+function continueGame(){
+  if (!gameValid()) return;
+  const g = S.game;
+  G.names = Array.isArray(g.names) ? [String(g.names[0] || ''), String(g.names[1] || '')] : ['', ''];
+  G.play = g.play === 'livre' ? 'livre' : 'roleta';
+  G.mode = g.mode === 'alt' ? 'alt' : 'random';
+  G.first = g.first === 1 ? 1 : 0;
+  G.current = g.current === 1 ? 1 : 0;
+  G.spinning = false; G.busy = false;
+  go('game'); stopTimer();
+  $('result').innerHTML = '';
+  applyPlayMode(); turnHTML(G.current, false); showChoice();
+}
+function endGame(){
+  S.game = null; save();
+  G.names = ['', '']; G.spinning = false; G.busy = false;
+  stopTimer(); $('result').innerHTML = '';
+  go('home');
+  toast('Partida encerrada. Os nomes foram apagados.');
+}
+function applyPlayMode(){ $('roletaBox').hidden = G.play === 'livre'; }
+function showChoice(){
+  if (G.play === 'livre'){ $('freeBox').hidden = false; $('spinBtn').hidden = true; }
+  else { $('spinBtn').hidden = false; $('freeBox').hidden = true; }
+}
+function hideChoice(){ $('spinBtn').hidden = true; $('freeBox').hidden = true; }
 function turnHTML(i, rolling){
   const t = $('turn');
   t.className = 'turn' + (rolling ? ' rolling' : '');
@@ -556,32 +843,34 @@ function turnHTML(i, rolling){
   t.append(h('small', {}, rolling ? 'Sorteando a vez…' : 'Vez de'), h('span', {class: 'nm p' + i}, pname(i)));
 }
 function rollWho(done){
-  G.busy = true; $('spinBtn').hidden = true;
+  G.busy = true; hideChoice();
   if (G.mode === 'alt'){
     G.current = G.current === null ? G.first : 1 - G.current;
-    turnHTML(G.current, false); G.busy = false; $('spinBtn').hidden = false; done && done(); return;
+    turnHTML(G.current, false); G.busy = false; showChoice(); saveGame(); done && done(); return;
   }
   const final = rand(2); let n = 0;
   const iv = setInterval(() => {
     turnHTML(n % 2, true); n++;
     if (n > 10){
       clearInterval(iv); G.current = final; turnHTML(final, false);
-      G.busy = false; $('spinBtn').hidden = false; done && done();
+      G.busy = false; showChoice(); saveGame(); done && done();
     }
   }, 90);
 }
 function startGame(){
   $('result').innerHTML = '';
+  stopTimer();
   G.spinning = false; G.current = null;
   if (G.mode === 'alt'){ G.current = 1 - G.first; }
+  applyPlayMode(); renderCounters();
   rollWho();
 }
-function nextTurn(){ $('result').innerHTML = ''; rollWho(); }
+function nextTurn(){ stopTimer(); $('result').innerHTML = ''; renderCounters(); rollWho(); }
 
 function spin(){
   if (G.spinning || G.busy) return;
   G.spinning = true;
-  $('spinBtn').hidden = true; $('result').innerHTML = '';
+  hideChoice(); $('result').innerHTML = '';
   const catIdx = rand(3), i = catIdx + 3 * rand(2);
   const center = i * 60 + 30, jitter = (Math.random() - 0.5) * 36;
   const base = (((-center - G.rot) % 360) + 360) % 360;
@@ -595,13 +884,28 @@ function spin(){
 }
 $('spinBtn').onclick = spin;
 
-function chip(cat){ return h('span', {class: 'chip ' + cat}, CAT_NAME[cat]); }
+/* modo livre: três botões, um por categoria */
+(function buildFree(){
+  const box = $('freeBox');
+  [['verdade', 'Verdade'], ['desafio', 'Desafio'], ['eununca', 'Eu nunca']].forEach(([k, n]) => {
+    box.append(h('button', {class: 'fbtn ' + k, onclick: () => pickFree(k)}, icon(k, 30), h('span', {}, n)));
+  });
+})();
+function pickFree(cat){
+  if (G.busy || G.spinning) return;
+  hideChoice();
+  if (cat === 'desafio') askDesafio('Como você quer o seu desafio?');
+  else reveal(cat);
+}
+
+function chip(cat){ return h('span', {class: 'chip ' + cat}, icon(cat, 15), h('span', {}, CAT_NAME[cat])); }
 function onSpinEnd(cat){
   if (cat === 'desafio') askDesafio('Como você quer o seu desafio?');
   else reveal(cat);
 }
 /* Escolha entre a carta de desafio e o desafio pesado (opcional). */
 function askDesafio(intro){
+  stopTimer();
   const res = $('result'); res.innerHTML = '';
   res.append(chip('desafio'),
     h('p', {class: 'hint'}, intro),
@@ -616,8 +920,10 @@ function euDid(card){
   else reveal('verdade');
 }
 function reveal(cat){
+  stopTimer();
   const res = $('result'); res.innerHTML = '';
   const r = draw(cat);
+  renderCounters();
   res.append(chip(cat));
   if (!r){
     const msg = cat === 'pesado' ? `Não há desafio pesado disponível para ${pname(G.current)}.` : `A pasta "${CAT_NAME[cat]}" está vazia.`;
@@ -627,8 +933,12 @@ function reveal(cat){
         h('button', {class: 'btn primary', onclick: nextTurn}, 'Próxima vez')));
     return;
   }
-  res.append(h('div', {class: 'playcard'}, r.card.t));
+  res.append(h('div', {class: 'playcard ' + cat},
+    h('span', {class: 'corner tl'}, icon(cat, 20)),
+    h('span', {class: 'corner br'}, icon(cat, 20)),
+    h('div', {}, r.card.t)));
   if (r.left !== null) res.append(h('p', {class: 'left'}, r.last ? 'Última carta do monte. Ele será embaralhado de novo.' : `Restam ${r.left} no monte de ${CAT_NAME[cat]}.`));
+  if ((cat === 'desafio' || cat === 'pesado') && r.card.sec > 0) res.append(timerNode(r.card.sec));
   if (cat === 'eununca'){
     res.append(h('div', {class: 'row', style: 'width:100%'},
       h('button', {class: 'btn primary', onclick: () => euDid(r.card)}, 'Já fiz'),
@@ -636,6 +946,7 @@ function reveal(cat){
   } else {
     res.append(h('button', {class: 'btn primary big', onclick: nextTurn}, 'Próxima vez'));
   }
+  res.append(h('button', {class: 'linkbtn', onclick: () => reveal(cat)}, 'Pular carta'));
   if (r.last) toast(`Acabou o monte de ${CAT_NAME[cat]}! Vou embaralhar de novo.`);
 }
 
@@ -647,34 +958,50 @@ const DEST = {
   pesado:  {label: 'Essas cartas podem sair para:', key: 'for', opts: [['geral', 'Geral'], ['ele', 'Só ele'], ['ela', 'Só ela']]}
 };
 const destVal = {eununca: 'verdade', pesado: 'geral'};
+const hasTime = cat => cat === 'desafio' || cat === 'pesado';
 const tagText = (cat, v) => cat === 'eununca' ? '→ ' + (v === 'desafio' ? 'Desafio' : 'Verdade') : (v === 'ele' ? 'Só ele' : v === 'ela' ? 'Só ela' : 'Geral');
 function renderCards(){
   const tabs = $('tabs'); tabs.innerHTML = '';
-  CATS.forEach(c => tabs.append(h('button', {class: 'tab' + (c.k === curTab ? ' on' : ''), onclick: () => { curTab = c.k; renderCards(); }}, `${c.n} (${S.cards[c.k].length})`)));
-  const d = DEST[curTab], box = $('destBox');
-  box.hidden = !d;
+  CATS.forEach(c => tabs.append(h('button', {class: 'tab' + (c.k === curTab ? ' on' : ''), onclick: () => { curTab = c.k; renderCards(); }}, icon(c.k, 14), `${c.n} (${S.cards[c.k].length})`)));
+  const d = DEST[curTab];
+  $('destBox').hidden = !d;
   if (d){
     $('destLabel').textContent = d.label;
     const seg = $('destSeg'); seg.innerHTML = '';
     d.opts.forEach(([v, l]) => seg.append(h('button', {class: destVal[curTab] === v ? 'on' : '', onclick: () => { destVal[curTab] = v; renderCards(); }}, l)));
+  }
+  $('timeBox').hidden = !hasTime(curTab);
+  $('deckLine').hidden = curTab === 'pesado';
+  if (curTab !== 'pesado'){
+    const [r, t] = remCount(curTab);
+    $('deckTxt').textContent = `Monte: ${r} de ${t} ainda não saíram.`;
   }
   const ul = $('cardList'); ul.innerHTML = '';
   const list = S.cards[curTab];
   if (!list.length) ul.append(h('li', {class: 'empty', style: 'display:block'}, 'Nenhuma carta nessa pasta ainda.'));
   list.forEach(c => {
     const kids = [h('button', {class: 'txt', onclick: () => editCard(c)}, c.t)];
+    if (hasTime(curTab) && c.sec > 0) kids.push(h('button', {class: 'tag time', 'aria-label': 'Editar tempo', onclick: () => editCard(c)}, '⏱ ' + fmtTime(c.sec * 1000)));
     if (d){
-      kids.push(h('button', {class: 'tag ' + c[d.key], 'aria-label': 'Trocar destino', onclick: () => {
+      const v = c[d.key];
+      const label = curTab === 'eununca' ? ['→ ', icon(v, 12), ' ' + (v === 'desafio' ? 'Desafio' : 'Verdade')] : tagText(curTab, v);
+      kids.push(h('button', {class: 'tag ' + v, 'aria-label': 'Trocar destino', onclick: () => {
         const vals = d.opts.map(o => o[0]);
         c[d.key] = vals[(vals.indexOf(c[d.key]) + 1) % vals.length];
-        save(); renderCards();
-      }}, tagText(curTab, c[d.key])));
+        changed(); renderCards();
+      }}, label));
     }
     kids.push(h('button', {class: 'del', 'aria-label': 'Apagar', onclick: () => askDelete(c)}, '✕'));
     ul.append(h('li', {}, kids));
   });
   updateAddNote();
 }
+$('reshuffleBtn').onclick = () => {
+  if (curTab === 'pesado') return;
+  S.remaining[curTab] = shuffle(S.cards[curTab].map(c => c.id));
+  save(); renderCards(); renderCounters();
+  toast(`Monte de ${CAT_NAME[curTab]} embaralhado de novo.`);
+};
 function parseLines(){
   const seen = new Set(S.cards[curTab].map(c => c.t.toLowerCase()));
   const out = [];
@@ -683,6 +1010,11 @@ function parseLines(){
     if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); out.push(t); }
   });
   return out;
+}
+function readTime(minEl, secEl){
+  const m = minEl.value.trim(), s = secEl.value.trim();
+  if (m === '' && s === '') return null;                       // em branco = ler do texto
+  return Math.max(0, Math.min(3600, (parseInt(m || '0', 10) || 0) * 60 + (parseInt(s || '0', 10) || 0)));
 }
 function updateAddNote(){
   const n = parseLines().length;
@@ -694,12 +1026,17 @@ function updateAddNote(){
 $('addBox').addEventListener('input', updateAddNote);
 $('addBtn').onclick = () => {
   const lines = parseLines(); if (!lines.length) return;
+  const manual = hasTime(curTab) ? readTime($('tMin'), $('tSec')) : null;
   lines.forEach(t => {
-    const c = mkCard(curTab, t, destVal[curTab]);
+    const o = {};
+    if (curTab === 'eununca') o.to = destVal.eununca;
+    if (curTab === 'pesado') o.for = destVal.pesado;
+    if (manual !== null){ o.sec = manual; o.sa = false; }
+    const c = mkCard(curTab, t, o);
     S.cards[curTab].push(c);
     if (curTab !== 'pesado'){ const r = S.remaining[curTab]; r.splice(rand(r.length + 1), 0, c.id); }
   });
-  save(); $('addBox').value = ''; renderCards();
+  changed(lines.length); $('addBox').value = ''; $('tMin').value = ''; $('tSec').value = ''; renderCards();
   toast(`${lines.length} ${lines.length === 1 ? 'carta adicionada' : 'cartas adicionadas'}!`);
 };
 function askDelete(c){
@@ -708,17 +1045,32 @@ function askDelete(c){
     {label: 'Apagar', primary: true, onClick: () => {
       S.cards[curTab] = S.cards[curTab].filter(x => x.id !== c.id);
       S.remaining[curTab] = S.remaining[curTab].filter(id => id !== c.id);
-      save(); renderCards();
+      changed(); renderCards();
     }}]});
 }
 function editCard(c){
   const ta = h('textarea', {}); ta.value = c.t;
-  modal({title: 'Editar carta', node: ta, buttons: [
+  let tm = null, ts = null, tnode = null;
+  if (hasTime(curTab)){
+    tm = h('input', {type: 'number', min: '0', max: '60', inputmode: 'numeric', placeholder: 'min'});
+    ts = h('input', {type: 'number', min: '0', max: '59', inputmode: 'numeric', placeholder: 'seg'});
+    if (c.sa === false){ tm.value = Math.floor(c.sec / 60); ts.value = c.sec % 60; }
+    const now = c.sa !== false && c.sec > 0 ? ` (agora: ${fmtTime(c.sec * 1000)}, lido do texto)` : '';
+    tnode = h('div', {class: 'timebox'}, h('p', {}, 'Tempo (opcional). Em branco: o app lê do texto' + now + '. Use 0 e 0 para não ter temporizador.'),
+      h('div', {class: 'trow'}, tm, h('span', {}, ':'), ts));
+  }
+  modal({title: 'Editar carta', node: h('div', {}, ta, tnode), buttons: [
     {label: 'Cancelar'},
     {label: 'Salvar', primary: true, onClick: () => {
       const v = ta.value.trim().slice(0, 600);
       if (!v){ toast('A carta não pode ficar vazia.'); return false; }
-      c.t = v; save(); renderCards();
+      c.t = v;
+      if (tm){
+        const manual = readTime(tm, ts);
+        if (manual === null){ c.sec = parseTime(v); c.sa = true; }
+        else { c.sec = manual; c.sa = false; }
+      }
+      changed(); renderCards();
     }}]});
   setTimeout(() => ta.focus(), 50);
 }
@@ -726,12 +1078,18 @@ function editCard(c){
 /* ---------- backup ---------- */
 function exportBackup(){
   const cards = {};
-  CATS.forEach(c => cards[c.k] = S.cards[c.k].map(x => c.k === 'eununca' ? {t: x.t, to: x.to} : c.k === 'pesado' ? {t: x.t, for: x.for} : x.t));
-  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), names: S.names, theme: S.theme, cards};
+  CATS.forEach(c => cards[c.k] = S.cards[c.k].map(x => {
+    if (c.k === 'eununca') return {t: x.t, to: x.to};
+    if (c.k === 'pesado') return {t: x.t, for: x.for, sec: x.sec, sa: x.sa};
+    if (c.k === 'desafio') return {t: x.t, sec: x.sec, sa: x.sa};
+    return x.t;
+  }));
+  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), theme: S.theme, cards};   // sem nomes
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const a = h('a', {href: URL.createObjectURL(blob), download: `em-trenos-backup-${new Date().toISOString().slice(0, 10)}.json`});
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  S.lastBackup = Date.now(); S.dirty = 0; S.snooze = 0; save(); checkBackup();
   toast('Backup baixado.');
 }
 $('fileIn').addEventListener('change', async e => {
@@ -746,9 +1104,9 @@ $('fileIn').addEventListener('change', async e => {
     CATS.forEach(c => {
       const arr = Array.isArray(obj.cards[c.k]) ? obj.cards[c.k] : [];
       incoming[c.k] = arr
-        .map(x => typeof x === 'string' ? {t: x} : (x && typeof x.t === 'string' ? {t: x.t, to: x.to, for: x.for} : null))
+        .map(x => typeof x === 'string' ? {t: x} : (x && typeof x.t === 'string' ? {t: x.t, to: x.to, for: x.for, sec: x.sec, sa: x.sa} : null))
         .filter(x => x && x.t.trim())
-        .map(x => ({t: x.t.trim().slice(0, 600), to: x.to, for: x.for}));
+        .map(x => ({t: x.t.trim().slice(0, 600), to: x.to, for: x.for, sec: x.sec, sa: x.sa}));
       total += incoming[c.k].length;
     });
     if (!total) throw 0;
@@ -766,13 +1124,78 @@ function applyImport(inc, replace){
     inc[c.k].forEach(item => {
       if (seen.has(item.t.toLowerCase())) return;
       seen.add(item.t.toLowerCase());
-      const card = mkCard(c.k, item.t, c.k === 'eununca' ? item.to : item.for); S.cards[c.k].push(card);
+      const card = mkCard(c.k, item.t, {to: item.to, for: item.for, sec: item.sec, sa: item.sa});
+      S.cards[c.k].push(card);
       if (c.k !== 'pesado'){ const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
     });
   });
-  save(); if (curScreen === 'cards') renderCards();
+  changed(1); if (curScreen === 'cards') renderCards();
   toast('Backup importado!');
 }
+
+/* ---------- lembrete de backup ---------- */
+function checkBackup(){
+  const now = Date.now();
+  const days = (now - (S.lastBackup || S.since || now)) / 86400000;
+  const need = S.dirty >= 10 || (S.dirty > 0 && days >= 30);
+  $('backupBar').hidden = !(need && now > (S.snooze || 0));
+}
+$('bkNow').onclick = () => exportBackup();
+$('bkLater').onclick = () => { S.snooze = Date.now() + 7 * 86400000; save(); checkBackup(); };
+
+/* ---------- modo discreto: vira uma calculadora ---------- */
+const calc = {a: null, op: null, cur: '0', fresh: false};
+function calcShow(){ $('calcDisp').textContent = calc.cur.replace('.', ','); }
+const calcFmt = n => { let s = String(parseFloat(n.toFixed(10))); if (s.length > 12) s = n.toPrecision(9); return s; };
+const calcDo = (a, op, b) => op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : (b === 0 ? NaN : a / b);
+function calcKey(k){
+  if (/^\d$/.test(k)){
+    if (calc.fresh || calc.cur === '0' || calc.cur === 'Erro'){ calc.cur = k; calc.fresh = false; }
+    else if (calc.cur.replace(/\D/g, '').length < 12) calc.cur += k;
+  } else if (k === ','){
+    if (calc.fresh || calc.cur === 'Erro'){ calc.cur = '0.'; calc.fresh = false; }
+    else if (!calc.cur.includes('.')) calc.cur += '.';
+  } else if (k === 'C'){
+    calc.a = null; calc.op = null; calc.cur = '0'; calc.fresh = false;
+  } else if (k === '⌫'){
+    if (!calc.fresh && calc.cur !== 'Erro') calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : '0';
+  } else if (k === '='){
+    if (calc.op !== null && calc.a !== null){
+      const r = calcDo(calc.a, calc.op, parseFloat(calc.cur));
+      calc.cur = isFinite(r) ? calcFmt(r) : 'Erro'; calc.a = null; calc.op = null; calc.fresh = true;
+    }
+  } else {
+    if (calc.cur === 'Erro') calc.cur = '0';
+    if (calc.op !== null && calc.a !== null && !calc.fresh){
+      const r = calcDo(calc.a, calc.op, parseFloat(calc.cur));
+      calc.a = isFinite(r) ? r : null; calc.cur = isFinite(r) ? calcFmt(r) : 'Erro';
+    } else calc.a = parseFloat(calc.cur);
+    calc.op = k === '−' ? '-' : k; calc.fresh = true;
+  }
+  calcShow();
+}
+$('calcGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) calcKey(b.dataset.k); });
+function showCalc(){
+  clearTimeout(toastTimer); $('toast').classList.remove('show');
+  calc.a = null; calc.op = null; calc.cur = '0'; calc.fresh = false; calcShow();
+  $('calc').hidden = false;
+  document.title = 'Calculadora';
+  $('themeColor').content = '#1c1c1e';
+}
+function hideCalc(){
+  $('calc').hidden = true;
+  document.title = 'Em Trenós';
+  applyTheme();
+}
+$('hideBtn').onclick = showCalc;
+(function(){   // segurar o visor por ~1 segundo volta para o app
+  const d = $('calcDisp'); let timer = null;
+  const start = e => { clearTimeout(timer); timer = setTimeout(hideCalc, 900); };
+  const stop = () => clearTimeout(timer);
+  d.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => d.addEventListener(ev, stop));
+  d.addEventListener('contextmenu', e => e.preventDefault());
+})();
 
 /* ---------- atualização do app ---------- */
 let swReg = null, wantsUpdate = false;
@@ -809,7 +1232,12 @@ async function checkUpdate(){
 applyTheme();
 refreshModeNames();
 save();
-if (NEW_SEEDED && HAD_DATA) toast(`Versão ${APP_VERSION}: ${NEW_SEEDED} cartas novas somadas às suas.`);
+$('contBtn').hidden = !gameValid();
+checkBackup();
+if (HAD_DATA){
+  if (NEW_SEEDED) toast(`Versão ${APP_VERSION}: ${NEW_SEEDED} cartas novas somadas às suas.`);
+  else if (TIMER_MIG) toast(`Versão ${APP_VERSION}: ${TIMER_MIG} cartas ganharam temporizador.`);
+}
 </script>
 </body>
 </html>
