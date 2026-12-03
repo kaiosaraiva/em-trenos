@@ -205,11 +205,56 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .calc-grid .fn{background:#a5a5a8;color:#000}
 .calc-grid .op{background:#ff9f0a}
 .calc-grid .zero{grid-column:span 2}
+.ask{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:var(--bg2);font-size:.92rem;line-height:1.45}
+.ask b{font-family:Georgia,serif;font-size:1rem}
+.ask .m{color:var(--blue);font-weight:700}.ask .f{color:var(--pink);font-weight:700}
+/* tabuleiro */
+.app.wide{max-width:760px}
+@media (min-width:900px){
+  .app.wide{max-width:1180px}
+  .app.wide .gamegrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+  .app.wide #colA{position:sticky;top:8px}
+}
+#boardWrap[hidden],#wheel2Box[hidden]{display:none}
+.board-svg{width:100%;max-width:680px;height:auto;display:block;margin:6px auto 12px;border-radius:14px;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
+.pin{cursor:default}
+.pin.sel{cursor:pointer}
+.pin .halo{display:none}
+.pin.sel .halo{display:block;fill:none;stroke:#ffd166;stroke-width:3;animation:halo 1s ease-in-out infinite}
+@keyframes halo{50%{stroke-opacity:.3}}
+.pin.frozen{opacity:.38}
+.dpanel{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 14px;text-align:center}
+.dpanel[hidden]{display:none}
+.dwho{color:var(--muted);font-size:.95rem}
+.dice{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+.dice[hidden]{display:none}
+.dcol{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
+.op{font-size:1.6rem;align-self:center;color:var(--muted);padding-top:16px}
+.die{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-family:Georgia,serif;font-size:2rem;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.die.pos{background:#cfe8d3;color:#1f5a33}
+.die.neg{background:#f4c9c9;color:#8a1f2d}
+.die.init{background:var(--card);color:var(--card-fg)}
+.die.roll{animation:shake .14s linear infinite}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.dsum{font-family:Georgia,serif;font-size:1.2rem;min-height:1.5rem}
+.dmoves{display:grid;gap:8px;width:100%}
+.mv{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--bg2);border-radius:14px;padding:12px 14px;text-align:left}
+.mv:active{transform:scale(.98)}
+.mv .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.winner{font-family:Georgia,serif;font-size:2rem;font-weight:700;color:#e3b341}
+.pinrow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.pinrow .pn{flex:0 0 96px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinrow .pn.p0{color:var(--blue)}
+.pinrow .pn.p1{color:var(--pink)}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.dot.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--accent)}
+.dot[disabled]{opacity:.25;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
     <button class="icon-btn" id="backBtn" aria-label="Voltar" hidden>‹</button>
     <span class="top-title" id="topTitle"></span>
@@ -245,6 +290,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
     <section class="screen" id="names">
       <h2 class="title">Quem vai jogar?</h2>
       <p class="sub">Escreva os nomes. Se deixar em branco, uso Ele e Ela.</p>
+      <div class="ask" id="askNote"><b>Um pedido para o jogo ficar melhor</b><br>As cartas dedicadas a <span class="m" data-nm="0">ele</span> devem ser lidas por <span class="f" data-nm="1">ela</span>, e as cartas dedicadas a <span class="f" data-nm="1">ela</span> devem ser lidas por <span class="m" data-nm="0">ele</span>. Assim a leitura vira parte da brincadeira.</div>
       <div class="stack">
         <div class="field"><label for="n0">Nome dele</label>
           <input class="name-input blue" id="n0" maxlength="20" autocomplete="off" placeholder="Ele"></div>
@@ -259,16 +305,13 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
     <section class="screen" id="mode">
       <h2 class="title">Como vai ser?</h2>
       <p class="lbl">Como jogar</p>
-      <div class="seg big" id="playSeg"><button class="on" data-p="roleta">Roleta</button><button data-p="livre">Livre</button></div>
+      <div class="seg big" id="playSeg"><button class="on" data-p="roleta">Roleta</button><button data-p="livre">Livre</button><button data-p="tabuleiro">Tabuleiro</button></div>
       <p class="sub" id="playDesc" style="margin:8px 4px 0;font-size:.9rem"></p>
+      <div class="first" id="pinBox" hidden style="margin-top:14px"><p>Cor dos pinos</p><div id="pinRows"></div></div>
       <p class="lbl" style="margin-top:20px">Quem pega a carta?</p>
       <div class="stack" style="margin-top:0">
         <button class="opt on" id="optRandom"><b>Aleatório</b><span>O dadinho decide a cada rodada.</span></button>
         <button class="opt" id="optAlt"><b>Alternado</b><span>Um, depois o outro, sucessivamente.</span></button>
-        <div class="first" id="firstBox" hidden>
-          <p>Quem começa?</p>
-          <div class="row"><button class="pill blue on" id="first0"></button><button class="pill pink" id="first1"></button></div>
-        </div>
       </div>
       <div class="spacer"></div>
       <button class="btn primary big" id="modeGo">Começar</button>
@@ -276,14 +319,49 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
     <!-- JOGO -->
     <section class="screen" id="game">
-      <div class="turn" id="turn"></div>
-      <div class="counters" id="counters"></div>
-      <div id="roletaBox">
-        <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" aria-label="Roleta"></svg></div>
-        <div class="row" style="margin-bottom:14px"><button class="btn primary big" id="spinBtn">Girar a roleta</button></div>
+      <div class="gamegrid">
+        <div id="colA">
+          <div class="turn" id="turn"></div>
+          <div id="boardWrap" hidden>
+            <svg id="boardSvg" class="board-svg" viewBox="0 0 480 480" role="img" aria-label="Tabuleiro"><g id="bStatic"></g><g id="bPins"></g></svg>
+          </div>
+        </div>
+        <div id="colB">
+          <div class="counters" id="counters"></div>
+          <div class="dpanel" id="initPanel" hidden>
+            <div class="dwho">Cada um rola um dado. Quem tirar o maior começa.</div>
+            <div class="dice">
+              <div class="dcol"><span id="iN0"></span><div class="die init" id="iD0">?</div></div>
+              <div class="dcol"><span id="iN1"></span><div class="die init" id="iD1">?</div></div>
+            </div>
+            <div class="dsum" id="iMsg"></div>
+            <button class="btn primary big" id="iBtn">Rolar dado</button>
+          </div>
+          <div class="dpanel" id="dicePanel" hidden>
+            <div class="dwho" id="dWho"></div>
+            <div class="dice" id="diceRow">
+              <div class="dcol"><span>positivo</span><div class="die pos" id="dp1">?</div></div>
+              <span class="op">+</span>
+              <div class="dcol"><span>positivo</span><div class="die pos" id="dp2">?</div></div>
+              <span class="op">−</span>
+              <div class="dcol"><span>negativo</span><div class="die neg" id="dn">?</div></div>
+            </div>
+            <div class="dsum" id="dSum"></div>
+            <div class="dmoves" id="dMoves"></div>
+            <button class="btn primary big" id="rollBtn">Rolar dados</button>
+          </div>
+          <div id="roletaBox">
+            <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" aria-label="Roleta"></svg></div>
+            <div class="row" style="margin-bottom:14px"><button class="btn primary big" id="spinBtn">Girar a roleta</button></div>
+          </div>
+          <div id="wheel2Box" hidden>
+            <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel2" viewBox="-110 -110 220 220" aria-label="Roleta de avanço"></svg></div>
+            <div class="row" style="margin-bottom:14px"><button class="btn primary big" id="spin2Btn">Girar a roleta de avanço</button></div>
+          </div>
+          <div class="free" id="freeBox" hidden></div>
+          <div class="result" id="result"></div>
+        </div>
       </div>
-      <div class="free" id="freeBox" hidden></div>
-      <div class="result" id="result"></div>
     </section>
 
     <!-- CARTAS -->
@@ -339,7 +417,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.1';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -509,7 +587,7 @@ function normalize(r){
   if (typeof r.dirty !== 'number') r.dirty = 0;
   if (typeof r.lastBackup !== 'number') r.lastBackup = null;
   if (typeof r.snooze !== 'number') r.snooze = 0;
-  if (!r.game || typeof r.game !== 'object' || typeof r.game.ts !== 'number' || Date.now() - r.game.ts > GAME_TTL) r.game = null;
+  if (!r.game || typeof r.game !== 'object' || typeof r.game.ts !== 'number' || Date.now() - r.game.ts > gameTtl(r.game)) r.game = null;
   return r;
 }
 function load(){
@@ -603,7 +681,7 @@ function go(name, push = true){
   $('backBtn').hidden = name === 'home';
   $('topTitle').textContent = TITLES[name] || '';
   if (push) history.pushState({s: name}, '');
-  if (name === 'names'){ $('n0').value = ''; $('n1').value = ''; }   // nomes sempre começam vazios
+  if (name === 'names'){ $('n0').value = ''; $('n1').value = ''; updAsk(); }   // nomes sempre começam vazios
   if (name === 'home'){ $('contBtn').hidden = !gameValid(); checkBackup(); }
   if (name === 'cards') renderCards();
   if (name === 'game') renderCounters();
@@ -641,9 +719,15 @@ $('menu').addEventListener('click', e => {
 $('verTxt').textContent = APP_VERSION;
 
 /* ---------- início, nomes, modo ---------- */
-const G = {play: 'roleta', mode: 'random', first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0};
+const G = {play: 'roleta', mode: 'random', first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0, actor: null, onCardDone: null, colors: [0, 1]};
+function updAsk(){
+  const v = [$('n0').value.trim(), $('n1').value.trim()];
+  document.querySelectorAll('#askNote [data-nm]').forEach(e => { const i = +e.dataset.nm; e.textContent = v[i] || (i === 0 ? 'ele' : 'ela'); });
+}
+$('n0').addEventListener('input', updAsk); $('n1').addEventListener('input', updAsk);
 const pname = i => G.names[i] || (i === 0 ? 'Ele' : 'Ela');
-const GAME_TTL_OK = g => !!g && Date.now() - g.ts < GAME_TTL;
+function gameTtl(g){ return (g && g.play === 'tabuleiro' ? 24 : 12) * 3600 * 1000; }
+const GAME_TTL_OK = g => !!g && Date.now() - g.ts < gameTtl(g);
 function gameValid(){ return GAME_TTL_OK(S.game); }
 $('startBtn').onclick = () => go('names');
 $('homeCards').onclick = () => go('cards');
@@ -652,17 +736,17 @@ $('namesNext').onclick = () => {
   G.names = [$('n0').value.trim(), $('n1').value.trim()];
   refreshModeNames(); go('mode');
 };
-function refreshModeNames(){
-  $('first0').textContent = pname(0); $('first1').textContent = pname(1);
-}
+function refreshModeNames(){ buildPinPicker(); }
 const PLAY_DESC = {
   roleta: 'A roleta sorteia a categoria: verdade, desafio ou eu nunca.',
-  livre: 'Quem está na vez escolhe a categoria: verdade, desafio ou eu nunca.'
+  livre: 'Quem está na vez escolhe a categoria: verdade, desafio ou eu nunca.',
+  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Quem chegar primeiro à casa 80 vence.'
 };
 function setPlay(p){
   G.play = p;
   document.querySelectorAll('#playSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $('playDesc').textContent = PLAY_DESC[p];
+  $('pinBox').hidden = p !== 'tabuleiro';
 }
 document.querySelectorAll('#playSeg button').forEach(b => b.onclick = () => setPlay(b.dataset.p));
 setPlay('roleta');
@@ -670,17 +754,9 @@ function setMode(m){
   G.mode = m;
   $('optRandom').classList.toggle('on', m === 'random');
   $('optAlt').classList.toggle('on', m === 'alt');
-  $('firstBox').hidden = m !== 'alt';
-}
-function setFirst(i){
-  G.first = i;
-  $('first0').classList.toggle('on', i === 0);
-  $('first1').classList.toggle('on', i === 1);
 }
 $('optRandom').onclick = () => setMode('random');
 $('optAlt').onclick = () => setMode('alt');
-$('first0').onclick = () => setFirst(0);
-$('first1').onclick = () => setFirst(1);
 $('modeGo').onclick = () => { go('game'); startGame(); };
 
 /* ---------- roleta ---------- */
@@ -717,7 +793,7 @@ function drawPesado(who){
   return {card: pool[rand(pool.length)], left: null, last: false};
 }
 function draw(cat){
-  if (cat === 'pesado') return drawPesado(G.current);
+  if (cat === 'pesado') return drawPesado(curActor());
   const list = S.cards[cat];
   if (!list.length) return null;
   let rem = S.remaining[cat].filter(id => list.some(c => c.id === id));
@@ -808,31 +884,44 @@ function timerNode(sec){
 /* ---------- partida ---------- */
 function saveGame(){
   S.game = {names: G.names, play: G.play, mode: G.mode, first: G.first, current: G.current, ts: Date.now()};
+  if (G.play === 'tabuleiro' && B) S.game.board = {pins: B.pins, p2: B.p2, colors: B.colors};
   save();
 }
 function continueGame(){
   if (!gameValid()) return;
   const g = S.game;
   G.names = Array.isArray(g.names) ? [String(g.names[0] || ''), String(g.names[1] || '')] : ['', ''];
-  G.play = g.play === 'livre' ? 'livre' : 'roleta';
+  G.play = g.play === 'livre' ? 'livre' : g.play === 'tabuleiro' ? 'tabuleiro' : 'roleta';
   G.mode = g.mode === 'alt' ? 'alt' : 'random';
   G.first = g.first === 1 ? 1 : 0;
   G.current = g.current === 1 ? 1 : 0;
-  G.spinning = false; G.busy = false;
+  G.spinning = false; G.busy = false; G.actor = null; G.onCardDone = null;
+  if (G.play === 'tabuleiro'){
+    const b = sanitizeBoard(g.board);
+    G.colors = b.colors.slice(); B = b;
+  }
   go('game'); stopTimer();
   $('result').innerHTML = '';
-  applyPlayMode(); turnHTML(G.current, false); showChoice();
+  applyPlayMode(); renderCounters(); turnHTML(G.current, false);
+  if (G.play === 'tabuleiro') boardTurnBegin(); else showChoice();
 }
-function endGame(){
+function endGame(silent){
   S.game = null; save();
-  G.names = ['', '']; G.spinning = false; G.busy = false;
+  G.names = ['', '']; G.spinning = false; G.busy = false; G.actor = null; G.onCardDone = null; B = null;
   stopTimer(); $('result').innerHTML = '';
   go('home');
-  toast('Partida encerrada. Os nomes foram apagados.');
+  if (silent !== true) toast('Partida encerrada. Os nomes foram apagados.');
 }
-function applyPlayMode(){ $('roletaBox').hidden = G.play === 'livre'; }
+function applyPlayMode(){
+  const b = G.play === 'tabuleiro';
+  $('roletaBox').hidden = G.play !== 'roleta';
+  $('boardWrap').hidden = !b;
+  $('app').classList.toggle('wide', b);
+  if (!b){ $('initPanel').hidden = true; $('dicePanel').hidden = true; $('wheel2Box').hidden = true; }
+}
 function showChoice(){
   if (G.play === 'livre'){ $('freeBox').hidden = false; $('spinBtn').hidden = true; }
+  else if (G.play === 'tabuleiro'){ $('freeBox').hidden = true; }
   else { $('spinBtn').hidden = false; $('freeBox').hidden = true; }
 }
 function hideChoice(){ $('spinBtn').hidden = true; $('freeBox').hidden = true; }
@@ -846,32 +935,42 @@ function rollWho(done){
   G.busy = true; hideChoice();
   if (G.mode === 'alt'){
     G.current = G.current === null ? G.first : 1 - G.current;
-    turnHTML(G.current, false); G.busy = false; showChoice(); saveGame(); done && done(); return;
+    turnHTML(G.current, false); G.busy = false; afterWho(); done && done(); return;
   }
   const final = rand(2); let n = 0;
   const iv = setInterval(() => {
     turnHTML(n % 2, true); n++;
     if (n > 10){
       clearInterval(iv); G.current = final; turnHTML(final, false);
-      G.busy = false; showChoice(); saveGame(); done && done();
+      G.busy = false; afterWho(); done && done();
     }
   }, 90);
+}
+function afterWho(){
+  if (G.play === 'tabuleiro'){ saveGame(); boardTurnBegin(); }
+  else { showChoice(); saveGame(); }
 }
 function startGame(){
   $('result').innerHTML = '';
   stopTimer();
-  G.spinning = false; G.current = null;
-  if (G.mode === 'alt'){ G.current = 1 - G.first; }
+  G.spinning = false; G.current = null; G.actor = null; G.onCardDone = null;
   applyPlayMode(); renderCounters();
+  if (G.play === 'tabuleiro'){ B = newBoard(); initDicePanel(); return; }
+  if (G.mode === 'alt'){ G.first = rand(2); G.current = 1 - G.first; }   // quem começa é sorteado pelo app
   rollWho();
 }
-function nextTurn(){ stopTimer(); $('result').innerHTML = ''; renderCounters(); rollWho(); }
+function cardDone(){ stopTimer(); if (G.onCardDone) G.onCardDone(); else nextTurn(); }
+function nextTurn(){
+  stopTimer(); $('result').innerHTML = ''; renderCounters();
+  if (G.play === 'tabuleiro') $('dicePanel').hidden = true;
+  rollWho();
+}
 
 function spin(){
   if (G.spinning || G.busy) return;
   G.spinning = true;
   hideChoice(); $('result').innerHTML = '';
-  const catIdx = rand(3), i = catIdx + 3 * rand(2);
+  const fs = fq('Spin'); const catIdx = fs !== null ? fs : rand(3), i = catIdx + 3 * rand(2);
   const center = i * 60 + 30, jitter = (Math.random() - 0.5) * 36;
   const base = (((-center - G.rot) % 360) + 360) % 360;
   G.rot = G.rot + 360 * 5 + base + jitter;
@@ -900,6 +999,7 @@ function pickFree(cat){
 
 function chip(cat){ return h('span', {class: 'chip ' + cat}, icon(cat, 15), h('span', {}, CAT_NAME[cat])); }
 function onSpinEnd(cat){
+  if (G.play === 'tabuleiro') $('roletaBox').hidden = true;
   if (cat === 'desafio') askDesafio('Como você quer o seu desafio?');
   else reveal(cat);
 }
@@ -926,11 +1026,11 @@ function reveal(cat){
   renderCounters();
   res.append(chip(cat));
   if (!r){
-    const msg = cat === 'pesado' ? `Não há desafio pesado disponível para ${pname(G.current)}.` : `A pasta "${CAT_NAME[cat]}" está vazia.`;
+    const msg = cat === 'pesado' ? `Não há desafio pesado disponível para ${pname(curActor())}.` : `A pasta "${CAT_NAME[cat]}" está vazia.`;
     res.append(h('p', {class: 'hint'}, msg),
       h('div', {class: 'row', style: 'width:100%'},
         h('button', {class: 'btn ghost', onclick: () => { curTab = cat; go('cards'); }}, 'Adicionar cartas'),
-        h('button', {class: 'btn primary', onclick: nextTurn}, 'Próxima vez')));
+        h('button', {class: 'btn primary', onclick: cardDone}, G.onCardDone ? 'Continuar' : 'Próxima vez')));
     return;
   }
   res.append(h('div', {class: 'playcard ' + cat},
@@ -942,12 +1042,13 @@ function reveal(cat){
   if (cat === 'eununca'){
     res.append(h('div', {class: 'row', style: 'width:100%'},
       h('button', {class: 'btn primary', onclick: () => euDid(r.card)}, 'Já fiz'),
-      h('button', {class: 'btn ghost', onclick: nextTurn}, 'Não fiz')));
+      h('button', {class: 'btn ghost', onclick: cardDone}, 'Não fiz')));
   } else {
-    res.append(h('button', {class: 'btn primary big', onclick: nextTurn}, 'Próxima vez'));
+    res.append(h('button', {class: 'btn primary big', onclick: cardDone}, G.onCardDone ? 'Continuar' : 'Próxima vez'));
   }
   res.append(h('button', {class: 'linkbtn', onclick: () => reveal(cat)}, 'Pular carta'));
   if (r.last) toast(`Acabou o monte de ${CAT_NAME[cat]}! Vou embaralhar de novo.`);
+  focusEl(res);
 }
 
 /* ---------- gerenciador de cartas ---------- */
@@ -1196,6 +1297,409 @@ $('hideBtn').onclick = showCalc;
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => d.addEventListener(ev, stop));
   d.addEventListener('contextmenu', e => e.preventDefault());
 })();
+
+/* ---------- tabuleiro ---------- */
+function fq(k){ const q = window['__f' + k]; return (q && q.length) ? q.shift() : null; }   // gancho só para testes automáticos (não existe no uso normal)
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function curActor(){ return (G.actor === null || G.actor === undefined) ? G.current : G.actor; }
+function focusEl(el){
+  if (G.play !== 'tabuleiro' || !el) return;
+  try{ el.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }catch(e){}
+}
+
+const BC = 40;                                           // tamanho de uma casa no desenho
+const ROLETA_HOUSES = new Set(); for (let i = 4; i <= 68; i += 4) ROLETA_HOUSES.add(i);
+const STARS = new Set([15, 30, 45, 60]);
+const isRoleta = n => ROLETA_HOUSES.has(n);
+const PIN_COLORS = [
+  {k: 'azul',    n: 'Azul',    c: '#2f6fe0', t: '#ffffff'},
+  {k: 'rosa',    n: 'Rosa',    c: '#e0489a', t: '#ffffff'},
+  {k: 'amarelo', n: 'Amarelo', c: '#f2c200', t: '#3a2c00'},
+  {k: 'verde',   n: 'Verde',   c: '#2fa05a', t: '#ffffff'},
+  {k: 'roxo',    n: 'Roxo',    c: '#7a4fd0', t: '#ffffff'},
+  {k: 'preto',   n: 'Preto',   c: '#1d1d20', t: '#ffffff'},
+  {k: 'branco',  n: 'Branco',  c: '#f7f7f2', t: '#222222'}
+];
+const CELLS = {}, P2CELLS = {};
+const START_XY = {x: 11 * BC + BC / 2, y: 11 * BC + BC / 2};
+const CENTER_XY = {x: 6 * BC, y: 6 * BC};
+(function buildPath(){
+  const cell = (x, y) => ({x: x * BC + BC / 2, y: y * BC + BC / 2});
+  let n = 1;
+  for (let y = 10; y >= 0; y--) CELLS[n++] = cell(11, y);   //  1..11  coluna da direita, subindo
+  for (let x = 10; x >= 0; x--) CELLS[n++] = cell(x, 0);    // 12..22  linha de cima, para a esquerda
+  for (let y = 1; y <= 11; y++) CELLS[n++] = cell(0, y);    // 23..33  coluna da esquerda, descendo
+  for (let x = 1; x <= 10; x++) CELLS[n++] = cell(x, 11);   // 34..43  linha de baixo, para a direita
+  for (let y = 10; y >= 1; y--) CELLS[n++] = cell(10, y);   // 44..53  anel de dentro, subindo
+  for (let x = 9; x >= 1; x--) CELLS[n++] = cell(x, 1);     // 54..62  anel de dentro, para a esquerda
+  for (let y = 2; y <= 9; y++) CELLS[n++] = cell(1, y);     // 63..70  anel de dentro, descendo
+  for (let k = 71; k <= 79; k++){                           // 71..79  fase 2, em volta da casa 80
+    const a = (135 + 40 * (k - 71)) * Math.PI / 180;
+    P2CELLS[k] = {x: CENTER_XY.x + 104 * Math.cos(a), y: CENTER_XY.y + 104 * Math.sin(a)};
+  }
+})();
+function pinCenter(pos){
+  if (pos === 0) return START_XY;
+  if (pos <= 70) return CELLS[pos];
+  if (pos < 80) return P2CELLS[pos];
+  return CENTER_XY;
+}
+function starPts(cx, cy, R, r){
+  const p = [];
+  for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, d = k % 2 ? r : R; p.push((cx + d * Math.cos(a)).toFixed(1) + ',' + (cy + d * Math.sin(a)).toFixed(1)); }
+  return p.join(' ');
+}
+const wheelIcon = (cx, cy) => `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})"><circle r="5.5" fill="none" stroke="#fff7ea" stroke-width="1.5"/><path d="M0 0V-5.5M0 0L4.8 2.75M0 0L-4.8 2.75" stroke="#fff7ea" stroke-width="1.2"/></g>`;
+function buildBoardStatic(){
+  const W = 12 * BC;
+  let s = `<rect width="${W}" height="${W}" rx="14" fill="#3a0b17"/>`;
+  s += `<rect x="${2 * BC - 6}" y="${2 * BC - 6}" width="${8 * BC + 12}" height="${8 * BC + 12}" rx="12" fill="#4a0f1f" stroke="#6b1a2e"/>`;
+  s += `<rect x="${11 * BC + 2}" y="${11 * BC + 2}" width="${BC - 4}" height="${BC - 4}" rx="6" fill="#1b0409" stroke="#c9a86a" stroke-dasharray="3 2"/>`;
+  s += `<text x="${START_XY.x}" y="${11 * BC + BC - 5}" font-size="7.5" fill="#d9c7a0" text-anchor="middle">INÍCIO</text>`;
+  const trail = [CELLS[70]]; for (let k = 71; k <= 79; k++) trail.push(P2CELLS[k]); trail.push(CENTER_XY);
+  s += `<polyline points="${trail.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ')}" fill="none" stroke="#e3b341" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 5"/>`;
+  for (let n = 1; n <= 70; n++){
+    const c = CELLS[n], w = BC - 4, x = c.x - BC / 2 + 2, y = c.y - BC / 2 + 2;
+    const rol = isRoleta(n), star = STARS.has(n);
+    const fill = rol ? '#c96f3f' : n === 70 ? '#d8c49a' : '#f4e9d3', tc = rol ? '#fff7ea' : '#4a0f1f';
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="${fill}" stroke="#2a0711"/>`;
+    s += `<text x="${x + 4}" y="${y + 11}" font-size="10" font-weight="700" fill="${tc}">${n}</text>`;
+    if (star) s += `<polygon points="${starPts(x + w - 9, y + 9, 7, 3)}" fill="#e0a800" stroke="#8a6a12" stroke-width=".6"/>`;
+    if (rol) s += wheelIcon(x + w - 9, star ? y + w - 8 : y + 9);
+    if (n === 70) s += `<polygon points="${x + w - 14},${y + 4} ${x + w - 5},${y + 9} ${x + w - 14},${y + 14}" fill="#4a0f1f"/>`;
+  }
+  for (let k = 71; k <= 79; k++){
+    const c = P2CELLS[k];
+    s += `<rect x="${(c.x - 17).toFixed(1)}" y="${(c.y - 17).toFixed(1)}" width="34" height="34" rx="6" fill="#2a9d8f" stroke="#12554d"/>`;
+    s += `<text x="${(c.x - 13).toFixed(1)}" y="${(c.y - 6).toFixed(1)}" font-size="9" font-weight="700" fill="#e9fffb">${k}</text>`;
+    s += `<text x="${(c.x + 14).toFixed(1)}" y="${(c.y - 6).toFixed(1)}" font-size="8" font-weight="700" fill="#e9fffb" text-anchor="end">2x</text>`;
+  }
+  s += `<rect x="${CENTER_XY.x - 40}" y="${CENTER_XY.y - 40}" width="80" height="80" rx="10" fill="#e3b341" stroke="#8a6a12" stroke-width="2"/>`;
+  s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 2}" font-size="30" font-weight="700" fill="#4a3300" text-anchor="middle" font-family="Georgia,serif">80</text>`;
+  s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 24}" font-size="8" font-weight="700" fill="#4a3300" text-anchor="middle">CHEGADA</text>`;
+  $('bStatic').innerHTML = s;
+}
+function pinOffset(pos, n, k){
+  if (pos === 80) return {x: 0, y: 22};
+  if (n === 1) return {x: 0, y: 3};
+  if (n === 2) return k === 0 ? {x: -9, y: 3} : {x: 9, y: 3};
+  return [{x: -9, y: -4}, {x: 9, y: -4}, {x: -9, y: 11}, {x: 9, y: 11}][k];
+}
+function renderPins(){
+  if (!B) { $('bPins').innerHTML = ''; return; }
+  const at = {};
+  for (let p = 0; p < 2; p++) for (let i = 0; i < 2; i++) (at[B.pins[p][i]] = at[B.pins[p][i]] || []).push([p, i]);
+  let s = '';
+  for (const key in at){
+    const pos = +key, arr = at[key], base = pinCenter(pos);
+    arr.forEach(([p, i], k) => {
+      const o = pinOffset(pos, arr.length, k), cx = (base.x + o.x).toFixed(1), cy = (base.y + o.y).toFixed(1);
+      const col = PIN_COLORS[B.colors[p]];
+      const sel = !!(B.moves && B.cur === p && B.moves[i]);
+      const frozen = B.p2[p] !== null && B.p2[p] !== i;
+      s += `<g class="pin${sel ? ' sel' : ''}${frozen ? ' frozen' : ''}" data-p="${p}" data-i="${i}">`
+        + `<circle class="halo" cx="${cx}" cy="${cy}" r="14"/>`
+        + `<circle cx="${cx}" cy="${cy}" r="9.5" fill="${col.c}" stroke="${col.k === 'branco' ? '#555' : '#fff'}" stroke-width="2"/>`
+        + `<text x="${cx}" y="${(+cy + 3.5).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="${col.t}">${i + 1}</text>`
+        + `<circle cx="${cx}" cy="${cy}" r="17" fill="transparent"/></g>`;
+    });
+  }
+  $('bPins').innerHTML = s;
+}
+$('boardSvg').addEventListener('click', e => {
+  const g = e.target.closest('.pin.sel');
+  if (g) choosePin(+g.dataset.p, +g.dataset.i);
+});
+
+/* roleta de avanço (fase 2): avança, volta ou fica */
+function buildWheel2(){
+  const order = ['avanca', 'volta', 'fica'], col = {avanca: '#2a9d8f', volta: '#c96f3f', fica: '#8d8466'}, txt = {avanca: 'Avança', volta: 'Volta', fica: 'Fica'};
+  let s = '';
+  for (let i = 0; i < 6; i++){
+    const cat = order[i % 3], a0 = i * 60, a1 = a0 + 60, c = a0 + 30;
+    const o0 = pol(100, a0), o1 = pol(100, a1), i0 = pol(36, a0), i1 = pol(36, a1);
+    s += `<path d="M${i0} L${o0} A100 100 0 0 1 ${o1} L${i1} A36 36 0 0 0 ${i0} Z" fill="${col[cat]}" stroke="var(--card)" stroke-width="2"/>`;
+    s += `<text transform="rotate(${c}) translate(0,-68)" text-anchor="middle" dominant-baseline="middle" fill="#fff7ea" font-family="Georgia,serif" font-weight="700" font-size="12">${txt[cat]}</text>`;
+  }
+  s += `<circle r="100" fill="none" stroke="var(--card)" stroke-width="4"/><circle r="36" fill="var(--bg2)" stroke="var(--card)" stroke-width="3"/><circle r="7" fill="var(--card)"/>`;
+  $('wheel2').innerHTML = s;
+}
+function spinGeneric(el, order, key, cb){
+  const f = fq(key), idx = f !== null ? f : rand(order.length), i = idx + order.length * rand(2);
+  const center = i * 60 + 30, jitter = (Math.random() - 0.5) * 36;
+  el._rot = el._rot || 0;
+  const base = (((-center - el._rot) % 360) + 360) % 360;
+  el._rot += 360 * 5 + base + jitter;
+  const dur = reduceMotion() ? 0.4 : 4;
+  el.style.transition = `transform ${dur}s cubic-bezier(.12,.6,.1,1)`;
+  el.style.transform = `rotate(${el._rot}deg)`;
+  setTimeout(() => cb(order[idx]), dur * 1000 + 150);
+}
+
+/* escolha de cor dos pinos */
+function buildPinPicker(){
+  const box = $('pinRows'); box.innerHTML = '';
+  [0, 1].forEach(p => {
+    const dots = h('div', {class: 'dots'}, PIN_COLORS.map((c, idx) => h('button', {
+      class: 'dot' + (G.colors[p] === idx ? ' on' : ''), style: 'background:' + c.c, 'aria-label': c.n,
+      disabled: G.colors[1 - p] === idx && G.colors[p] !== idx,
+      onclick: () => { G.colors[p] = idx; buildPinPicker(); }
+    })));
+    box.append(h('div', {class: 'pinrow'}, h('span', {class: 'pn p' + p}, pname(p)), dots));
+  });
+}
+
+/* ---------- estado e regras ---------- */
+let B = null;
+function newBoard(){
+  return {pins: [[0, 0], [0, 0]], p2: [null, null], colors: [G.colors[0], G.colors[1]], busy: false, moves: null, cur: 0, q: []};
+}
+function sanitizeBoard(b){
+  const nb = newBoard();
+  if (!b || typeof b !== 'object') return nb;
+  if (Array.isArray(b.pins) && b.pins.length === 2 && b.pins.every(a => Array.isArray(a) && a.length === 2 && a.every(n => Number.isInteger(n) && n >= 0 && n <= 80))) nb.pins = b.pins.map(a => a.slice());
+  if (Array.isArray(b.p2) && b.p2.length === 2) nb.p2 = b.p2.map(v => v === 0 || v === 1 ? v : null);
+  for (let p = 0; p < 2; p++) if (nb.p2[p] !== null && !(nb.pins[p][nb.p2[p]] >= 71)) nb.p2[p] = null;
+  if (Array.isArray(b.colors) && b.colors.length === 2 && b.colors.every(n => Number.isInteger(n) && n >= 0 && n < PIN_COLORS.length) && b.colors[0] !== b.colors[1]) nb.colors = b.colors.slice();
+  return nb;
+}
+/* Fase 1: saldo > 0 anda, < 0 recua (mínimo: início), 0 só vale em casa de roleta. Pino na 70 com saldo > 0 vai para a 71. */
+function calcMove(pos, saldo){
+  if (saldo > 0){
+    if (pos === 70) return {kind: 'enter2', to: 71};
+    return {kind: 'forward', to: Math.min(70, pos + saldo)};
+  }
+  if (saldo < 0){
+    if (pos === 0) return null;
+    return {kind: 'back', to: Math.max(0, pos + saldo)};
+  }
+  return isRoleta(pos) ? {kind: 'none', to: pos} : null;
+}
+/* captura só andando para a frente; não vale em ★, contra dois pinos juntos, nem contra quem já está na fase 2 */
+function tryCapture(p, to){
+  const o = 1 - p;
+  if (to < 1 || to > 70 || STARS.has(to) || B.p2[o] !== null) return false;
+  const here = [0, 1].filter(i => B.pins[o][i] === to);
+  if (here.length !== 1) return false;
+  B.pins[o][here[0]] = 0;
+  return true;
+}
+
+function initDicePanel(){
+  $('dicePanel').hidden = true; $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
+  const t = $('turn'); t.className = 'turn'; t.innerHTML = '';
+  t.append(h('small', {}, 'Sorteio inicial'), h('span', {class: 'nm'}, 'Quem começa?'));
+  $('iN0').textContent = pname(0); $('iN1').textContent = pname(1);
+  $('iD0').textContent = '?'; $('iD1').textContent = '?';
+  $('iMsg').textContent = '';
+  const b = $('iBtn'); b.hidden = false; b.textContent = 'Rolar dado'; b.onclick = rollInit;
+  $('initPanel').hidden = false;
+  renderPins();
+}
+async function flick(els, ms){
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms){ els.forEach(e => { e.textContent = 1 + rand(6); }); await sleep(70); }
+}
+const flickMs = () => reduceMotion() ? 60 : 800;
+async function rollInit(){
+  const b = $('iBtn'); b.hidden = true; $('iMsg').textContent = '';
+  const d0 = $('iD0'), d1 = $('iD1'); let a, c;
+  while (true){
+    d0.classList.add('roll'); d1.classList.add('roll');
+    await flick([d0, d1], flickMs());
+    const f = fq('Init'); a = f ? f[0] : 1 + rand(6); c = f ? f[1] : 1 + rand(6);
+    d0.textContent = a; d1.textContent = c; d0.classList.remove('roll'); d1.classList.remove('roll');
+    if (a !== c) break;
+    $('iMsg').textContent = 'Empate! Rolando de novo…';
+    await sleep(reduceMotion() ? 100 : 1100);
+  }
+  const w = a > c ? 0 : 1;
+  $('iMsg').textContent = `${pname(w)} tirou o maior e começa!`;
+  b.hidden = false; b.textContent = 'Começar';
+  b.onclick = () => { $('initPanel').hidden = true; G.first = w; G.current = w; turnHTML(w, false); saveGame(); boardTurnBegin(); };
+}
+
+function boardTurnBegin(){
+  if (!B) return;
+  const p = G.current;
+  B.busy = false; B.moves = null; B.cur = p; B.q = [];
+  G.actor = null; G.onCardDone = null;
+  $('initPanel').hidden = true; $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
+  $('result').innerHTML = ''; $('dSum').textContent = ''; $('dMoves').innerHTML = '';
+  const rb = $('rollBtn'); rb.hidden = false;
+  $('dicePanel').hidden = false;
+  if (B.p2[p] !== null){
+    $('diceRow').hidden = true;
+    $('dWho').textContent = `${pname(p)} está na casa ${B.pins[p][B.p2[p]]} (fase 2): duas roletas e depois a roleta de avanço.`;
+    rb.textContent = 'Girar as roletas'; rb.onclick = () => startPhase2(p);
+  } else {
+    $('diceRow').hidden = false;
+    ['dp1', 'dp2', 'dn'].forEach(id => { $(id).textContent = '?'; });
+    $('dWho').textContent = `${pname(p)}, é a sua vez de rolar os dados.`;
+    rb.textContent = 'Rolar dados'; rb.onclick = rollDice;
+  }
+  renderPins(); focusEl($('dicePanel'));
+}
+async function rollDice(){
+  if (!B || B.busy) return;
+  B.busy = true;
+  $('rollBtn').hidden = true; $('dMoves').innerHTML = ''; $('dSum').textContent = '';
+  const d1 = $('dp1'), d2 = $('dp2'), dn = $('dn');
+  d1.classList.add('roll'); d2.classList.add('roll');
+  await flick([d1, d2], flickMs());
+  const f = fq('Dice');
+  const a = f ? f[0] : 1 + rand(6), b = f ? f[1] : 1 + rand(6), c = f ? f[2] : 1 + rand(6);
+  d1.textContent = a; d2.textContent = b; d1.classList.remove('roll'); d2.classList.remove('roll');
+  await sleep(reduceMotion() ? 60 : 450);
+  dn.classList.add('roll'); await flick([dn], flickMs());
+  dn.textContent = c; dn.classList.remove('roll');
+  const saldo = a + b - c;
+  $('dSum').textContent = `${a} + ${b} − ${c} = ${saldo}  ·  ` + (saldo > 0 ? `anda ${saldo}` : saldo < 0 ? `volta ${-saldo}` : 'não anda');
+  B.busy = false;
+  showMoves(saldo);
+}
+function showMoves(saldo){
+  const p = G.current, box = $('dMoves'); box.innerHTML = '';
+  const mv = {};
+  [0, 1].forEach(i => { const m = calcMove(B.pins[p][i], saldo); if (m) mv[i] = m; });
+  const keys = Object.keys(mv);
+  if (!keys.length){
+    box.append(h('p', {class: 'hint'}, saldo === 0 ? 'Saldo zero: ninguém anda e nenhum pino está numa casa de roleta.' : 'Nenhum pino pode andar com esse resultado.'),
+      h('button', {class: 'btn primary big', onclick: () => boardEndTurn()}, 'Continuar'));
+    return;
+  }
+  B.moves = mv; B.cur = p; renderPins();
+  const col = PIN_COLORS[B.colors[p]], where = n => n === 0 ? 'início' : 'casa ' + n;
+  keys.forEach(k => {
+    const i = +k, m = mv[i], from = B.pins[p][i];
+    const label = m.kind === 'none' ? `fica na ${where(from)} e gira a roleta de novo`
+      : m.kind === 'enter2' ? 'casa 70 → 71 (entra na fase 2)' : `${where(from)} → ${where(m.to)}`;
+    box.append(h('button', {class: 'mv', onclick: () => choosePin(p, i)}, h('span', {class: 'sw', style: 'background:' + col.c}), h('span', {}, `Pino ${i + 1}: ${label}`)));
+  });
+  focusEl(box);
+}
+function choosePin(p, i){
+  if (!B || B.busy || !B.moves || p !== G.current || !B.moves[i]) return;
+  const m = B.moves[i], from = B.pins[p][i];
+  B.busy = true; B.moves = null; $('dMoves').innerHTML = ''; renderPins();
+  animateMove(p, i, from, m.to, () => afterMove(p, i, m));
+}
+function animateMove(p, i, from, to, cb){
+  const steps = [];
+  if (to > from) for (let x = from + 1; x <= to; x++) steps.push(x);
+  else for (let x = from - 1; x >= to; x--) steps.push(x);
+  if (!steps.length){ setTimeout(cb, 200); return; }
+  const dt = reduceMotion() ? 20 : Math.max(60, Math.min(170, 1500 / steps.length));
+  let k = 0;
+  const tick = () => {
+    B.pins[p][i] = steps[k]; renderPins(); k++;
+    if (k < steps.length) setTimeout(tick, dt); else setTimeout(cb, reduceMotion() ? 20 : 250);
+  };
+  tick();
+}
+function afterMove(p, i, m){
+  const evs = [];
+  if (m.kind === 'forward' && tryCapture(p, m.to)){
+    renderPins();
+    evs.push({t: 'capture', victim: 1 - p, mover: p});
+  }
+  if (m.kind === 'enter2'){
+    B.p2[p] = i; renderPins();
+    evs.push({t: 'notice', text: `${pname(p)} chegou à casa 71 e entra na fase 2! O outro pino fica parado.`});
+  } else if (isRoleta(m.to)){
+    evs.push({t: 'roleta', who: p, label: `Casa ${m.to}: roleta!`});
+  }
+  B.busy = false;
+  startEvents(evs);
+}
+function startPhase2(p){
+  startEvents([
+    {t: 'roleta', who: p, label: 'Roleta dupla (1 de 2).'},
+    {t: 'roleta', who: p, label: 'Roleta dupla (2 de 2).'},
+    {t: 'move2', who: p}
+  ]);
+}
+function startEvents(evs){
+  B.q = evs; G.onCardDone = nextEvent;
+  $('dicePanel').hidden = true;
+  nextEvent();
+}
+function nextEvent(){
+  stopTimer(); $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
+  const res = $('result'); res.innerHTML = ''; G.actor = null;
+  const ev = B && B.q.shift();
+  if (!ev){ boardEndTurn(); return; }
+  const say = txt => h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, txt);
+  if (ev.t === 'notice'){
+    res.append(say(ev.text), h('button', {class: 'btn primary big', onclick: () => nextEvent()}, 'Continuar'));
+    focusEl(res);
+  } else if (ev.t === 'capture'){
+    G.actor = ev.victim;
+    res.append(chip('eununca'), say(`${pname(ev.mover)} capturou um pino de ${pname(ev.victim)}! O pino volta ao início e ${pname(ev.victim)} pega uma carta Eu nunca.`),
+      h('button', {class: 'btn primary big', onclick: () => reveal('eununca')}, 'Pegar carta'));
+    focusEl(res);
+  } else if (ev.t === 'roleta'){
+    G.actor = ev.who;
+    $('roletaBox').hidden = false; $('spinBtn').hidden = false;
+    res.append(say(`${ev.label} ${pname(ev.who)} gira a roleta.`));
+    focusEl($('roletaBox'));
+  } else if (ev.t === 'move2'){
+    doMove2(ev.who);
+  }
+}
+function doMove2(p){
+  G.actor = p;
+  $('wheel2Box').hidden = false; $('spin2Btn').hidden = false;
+  $('result').append(h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(p)}: avança, volta ou fica?`));
+  focusEl($('wheel2Box'));
+  $('spin2Btn').onclick = () => {
+    $('spin2Btn').hidden = true; $('result').innerHTML = '';
+    spinGeneric($('wheel2'), ['avanca', 'volta', 'fica'], 'Spin2', out => { $('wheel2Box').hidden = true; applyMove2(p, out); });
+  };
+}
+function applyMove2(p, out){
+  const idx = B.p2[p]; let pos = B.pins[p][idx], text;
+  if (out === 'avanca'){ pos += 1; text = pos >= 80 ? 'Avança até a casa 80!' : `Avança para a casa ${pos}.`; }
+  else if (out === 'volta'){
+    pos -= 1;
+    if (pos <= 70){ pos = 70; B.p2[p] = null; text = 'Volta para a casa 70 e recomeça a transição.'; }
+    else text = `Volta para a casa ${pos}.`;
+  } else text = 'Fica onde está.';
+  B.pins[p][idx] = pos; renderPins();
+  const res = $('result'); res.innerHTML = '';
+  const colors = {avanca: '#2a9d8f', volta: '#c96f3f', fica: '#8d8466'}, names = {avanca: 'Avança', volta: 'Volta', fica: 'Fica'};
+  res.append(h('span', {class: 'chip', style: 'background:' + colors[out]}, names[out]),
+    h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, text));
+  if (pos >= 80){ setTimeout(() => boardWin(p), reduceMotion() ? 50 : 900); return; }
+  res.append(h('button', {class: 'btn primary big', onclick: () => nextEvent()}, 'Continuar'));
+  focusEl(res);
+}
+function boardEndTurn(){
+  G.onCardDone = null; G.actor = null;
+  if (B){ B.q = []; B.moves = null; }
+  $('dicePanel').hidden = true; renderPins();
+  nextTurn();
+}
+function boardWin(p){
+  stopTimer(); B.q = []; B.moves = null; G.onCardDone = null; G.actor = null;
+  S.game = null; save();
+  $('dicePanel').hidden = true; $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
+  renderPins();
+  const res = $('result'); res.innerHTML = '';
+  const loser = 1 - p;
+  res.append(h('div', {class: 'winner'}, `${pname(p)} venceu!`),
+    h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(loser)} pega um último desafio.`),
+    h('button', {class: 'btn primary big', onclick: () => { G.actor = loser; G.onCardDone = finishBoard; askDesafio(`Último desafio de ${pname(loser)}. Como você quer?`); }}, 'Pegar o último desafio'));
+  focusEl(res);
+}
+function finishBoard(){
+  G.onCardDone = null; G.actor = null; stopTimer();
+  const res = $('result'); res.innerHTML = '';
+  res.append(h('div', {class: 'winner'}, 'Fim de jogo!'),
+    h('button', {class: 'btn primary big', onclick: () => endGame(true)}, 'Voltar ao início'));
+}
+buildBoardStatic(); buildWheel2();
 
 /* ---------- atualização do app ---------- */
 let swReg = null, wantsUpdate = false;
