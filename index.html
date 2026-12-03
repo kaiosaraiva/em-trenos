@@ -417,13 +417,13 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
   {k:'desafio', n:'Desafio'},
   {k:'eununca', n:'Eu nunca'},
-  {k:'pesado',  n:'Desafio pesado'}
+  {k:'pesado',  n:'Desafio quente'}
 ];
 const CAT_NAME = Object.fromEntries(CATS.map(c => [c.k, c.n]));
 const $ = id => document.getElementById(id);
@@ -578,6 +578,7 @@ function normalize(r){
     });
     if (!Array.isArray(r.remaining[c.k])) r.remaining[c.k] = shuffle(r.cards[c.k].map(x => x.id));
   }
+  if (!r.pesadoNR){ r.remaining.pesado = shuffle(r.cards.pesado.map(x => x.id)); r.pesadoNR = true; }   // 1.4: quentes passam a não repetir
   delete r.names;   // os nomes nunca ficam gravados
   if (!['dark', 'light', 'auto'].includes(r.theme)) r.theme = 'dark';
   if (!r.seeded || typeof r.seeded !== 'object') r.seeded = {};
@@ -609,16 +610,46 @@ function addSeeds(version, seeds){
       const t = typeof item === 'string' ? item : item.t;
       if (seen.has(t.toLowerCase())) return;
       seen.add(t.toLowerCase());
-      const card = mkCard(c.k, t, typeof item === 'string' ? {} : {to: item.to});
+      const card = mkCard(c.k, t, typeof item === 'string' ? {} : {to: item.to, for: item.for});
       S.cards[c.k].push(card);
-      if (c.k !== 'pesado'){ const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
+      { const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
       n++;
     });
   });
   S.seeded[version] = true;
   return n;
 }
-const NEW_SEEDED = addSeeds('1.1', SEED_11);
+/* Cartas quentes novas da versão 1.4. Entram uma única vez e só somam. */
+const SEED_14 = {
+  pesado: [
+    {t: "Dê um beijo demorado de 1 minuto, sem usar as mãos.", for: 'geral'},
+    {t: "Escolha um lugar do corpo do outro e beije por 30 segundos.", for: 'geral'},
+    {t: "Com os olhos vendados, deixe o outro te beijar onde quiser por 1 minuto.", for: 'geral'},
+    {t: "Faça uma massagem sensual de 2 minutos nas costas do outro.", for: 'geral'},
+    {t: "Sussurre no ouvido do outro o que você gostaria de fazer com ele(a) hoje à noite.", for: 'geral'},
+    {t: "Tire uma peça de roupa do outro, bem devagar.", for: 'geral'},
+    {t: "Dance de forma sensual para o outro por 1 minuto.", for: 'geral'},
+    {t: "Passe um cubo de gelo pelo pescoço do outro, devagar, por 30 segundos.", for: 'geral'},
+    {t: "Conte a sua fantasia favorita para o outro, com detalhes.", for: 'geral'},
+    {t: "Deixe o outro escolher uma posição e ficar assim por 1 minuto, abraçados.", for: 'geral'},
+    {t: "Beije o outro do pescoço até o ouvido, bem devagar, por 1 minuto.", for: 'geral'},
+    {t: "Digite no celular uma mensagem provocante para o outro ler em voz alta.", for: 'geral'},
+    {t: "Morda de leve, e com carinho, um lugar que o outro escolher.", for: 'geral'},
+    {t: "Faça o outro adivinhar, de olhos fechados, onde você vai beijar. Errou, perde uma peça de roupa.", for: 'geral'},
+    {t: "Diga três coisas que mais te excitam no corpo do outro, olhando nos olhos.", for: 'geral'},
+    {t: "Faça um strip tease de 1 minuto para a plateia de uma pessoa só.", for: 'ela'},
+    {t: "Deixe o outro tirar a sua blusa, usando só a boca.", for: 'ela'},
+    {t: "Sente no colo do outro e conte uma safadeza no ouvido dele.", for: 'ela'},
+    {t: "Beije cada parte do corpo dele que você quiser, por 1 minuto, em silêncio.", for: 'ela'},
+    {t: "Imite sua melhor cara de sedutora e peça um beijo do jeito mais provocante que conseguir.", for: 'ela'},
+    {t: "Tire a camisa bem devagar, olhando nos olhos dela.", for: 'ele'},
+    {t: "Fale no ouvido dela, com voz baixa e lenta, o que você mais gosta no corpo dela.", for: 'ele'},
+    {t: "Faça uma massagem de 3 minutos nos pés dela, subindo devagar pelas pernas.", for: 'ele'},
+    {t: "Beije o pescoço dela por 1 minuto, sem usar as mãos.", for: 'ele'},
+    {t: "Deixe ela escolher uma parte do seu corpo para ser massageada por 2 minutos.", for: 'ele'}
+  ]
+};
+const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4', SEED_14);
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
@@ -740,7 +771,7 @@ function refreshModeNames(){ buildPinPicker(); }
 const PLAY_DESC = {
   roleta: 'A roleta sorteia a categoria: verdade, desafio ou eu nunca.',
   livre: 'Quem está na vez escolhe a categoria: verdade, desafio ou eu nunca.',
-  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Quem chegar primeiro à casa 80 vence.'
+  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Quem chegar primeiro à casa 75 vence.'
 };
 function setPlay(p){
   G.play = p;
@@ -784,13 +815,22 @@ buildWheel();
 function drawPesado(who){
   const key = who === 0 ? 'ele' : 'ela';
   const list = S.cards.pesado;
-  const geral = list.filter(c => c.for === 'geral');
-  const esp = list.filter(c => c.for === key);
+  const elig = c => c.for === 'geral' || c.for === key;
+  let rem = S.remaining.pesado.filter(id => list.some(c => c.id === id));
+  let avail = rem.map(id => list.find(c => c.id === id)).filter(elig);
+  if (!avail.length){                       // acabaram as cartas deste jogador: devolve as dele ao monte
+    avail = list.filter(elig);
+    if (!avail.length) return null;
+    avail.forEach(c => { if (!rem.includes(c.id)) rem.push(c.id); });
+  }
+  const geral = avail.filter(c => c.for === 'geral'), esp = avail.filter(c => c.for === key);
   let pool;
   if (geral.length && esp.length) pool = Math.random() < 0.5 ? geral : esp;
   else pool = esp.length ? esp : geral;
-  if (!pool.length) return null;
-  return {card: pool[rand(pool.length)], left: null, last: false};
+  const card = pool[rand(pool.length)];
+  S.remaining.pesado = rem.filter(id => id !== card.id);   // a carta que saiu não volta até acabar o monte
+  save();
+  return {card, left: null, last: false};
 }
 function draw(cat){
   if (cat === 'pesado') return drawPesado(curActor());
@@ -1011,7 +1051,7 @@ function askDesafio(intro){
     h('p', {class: 'hint'}, intro),
     h('div', {class: 'row', style: 'width:100%'},
       h('button', {class: 'btn primary', onclick: () => reveal('desafio')}, 'Carta de desafio'),
-      h('button', {class: 'btn ghost', onclick: () => reveal('pesado')}, 'Desafio pesado')),
+      h('button', {class: 'btn ghost', onclick: () => reveal('pesado')}, 'Desafio quente')),
     h('p', {class: 'left'}, '"Pegar a cartinha é opção, agora cumprir..."'));
 }
 /* Eu nunca: quem já fez segue para Verdade ou Desafio, conforme o destino da carta. */
@@ -1026,7 +1066,7 @@ function reveal(cat){
   renderCounters();
   res.append(chip(cat));
   if (!r){
-    const msg = cat === 'pesado' ? `Não há desafio pesado disponível para ${pname(curActor())}.` : `A pasta "${CAT_NAME[cat]}" está vazia.`;
+    const msg = cat === 'pesado' ? `Não há desafio quente disponível para ${pname(curActor())}.` : `A pasta "${CAT_NAME[cat]}" está vazia.`;
     res.append(h('p', {class: 'hint'}, msg),
       h('div', {class: 'row', style: 'width:100%'},
         h('button', {class: 'btn ghost', onclick: () => { curTab = cat; go('cards'); }}, 'Adicionar cartas'),
@@ -1135,7 +1175,7 @@ $('addBtn').onclick = () => {
     if (manual !== null){ o.sec = manual; o.sa = false; }
     const c = mkCard(curTab, t, o);
     S.cards[curTab].push(c);
-    if (curTab !== 'pesado'){ const r = S.remaining[curTab]; r.splice(rand(r.length + 1), 0, c.id); }
+    { const r = S.remaining[curTab]; r.splice(rand(r.length + 1), 0, c.id); }
   });
   changed(lines.length); $('addBox').value = ''; $('tMin').value = ''; $('tSec').value = ''; renderCards();
   toast(`${lines.length} ${lines.length === 1 ? 'carta adicionada' : 'cartas adicionadas'}!`);
@@ -1227,7 +1267,7 @@ function applyImport(inc, replace){
       seen.add(item.t.toLowerCase());
       const card = mkCard(c.k, item.t, {to: item.to, for: item.for, sec: item.sec, sa: item.sa});
       S.cards[c.k].push(card);
-      if (c.k !== 'pesado'){ const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
+      { const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
     });
   });
   changed(1); if (curScreen === 'cards') renderCards();
@@ -1309,6 +1349,7 @@ function focusEl(el){
 }
 
 const BC = 40;                                           // tamanho de uma casa no desenho
+const END = 75;   // casa de chegada (fase 2 = 71..74)
 const ROLETA_HOUSES = new Set(); for (let i = 4; i <= 68; i += 4) ROLETA_HOUSES.add(i);
 const STARS = new Set([15, 30, 45, 60]);
 const isRoleta = n => ROLETA_HOUSES.has(n);
@@ -1334,15 +1375,15 @@ const CENTER_XY = {x: 6 * BC, y: 6 * BC};
   for (let y = 10; y >= 1; y--) CELLS[n++] = cell(10, y);   // 44..53  anel de dentro, subindo
   for (let x = 9; x >= 1; x--) CELLS[n++] = cell(x, 1);     // 54..62  anel de dentro, para a esquerda
   for (let y = 2; y <= 9; y++) CELLS[n++] = cell(1, y);     // 63..70  anel de dentro, descendo
-  for (let k = 71; k <= 79; k++){                           // 71..79  fase 2, em volta da casa 80
-    const a = (135 + 40 * (k - 71)) * Math.PI / 180;
+  for (let k = 71; k < END; k++){                           // 71..74  fase 2, em volta da casa 75
+    const a = (135 + 70 * (k - 71)) * Math.PI / 180;
     P2CELLS[k] = {x: CENTER_XY.x + 104 * Math.cos(a), y: CENTER_XY.y + 104 * Math.sin(a)};
   }
 })();
 function pinCenter(pos){
   if (pos === 0) return START_XY;
   if (pos <= 70) return CELLS[pos];
-  if (pos < 80) return P2CELLS[pos];
+  if (pos < END) return P2CELLS[pos];
   return CENTER_XY;
 }
 function starPts(cx, cy, R, r){
@@ -1357,7 +1398,7 @@ function buildBoardStatic(){
   s += `<rect x="${2 * BC - 6}" y="${2 * BC - 6}" width="${8 * BC + 12}" height="${8 * BC + 12}" rx="12" fill="#4a0f1f" stroke="#6b1a2e"/>`;
   s += `<rect x="${11 * BC + 2}" y="${11 * BC + 2}" width="${BC - 4}" height="${BC - 4}" rx="6" fill="#1b0409" stroke="#c9a86a" stroke-dasharray="3 2"/>`;
   s += `<text x="${START_XY.x}" y="${11 * BC + BC - 5}" font-size="7.5" fill="#d9c7a0" text-anchor="middle">INÍCIO</text>`;
-  const trail = [CELLS[70]]; for (let k = 71; k <= 79; k++) trail.push(P2CELLS[k]); trail.push(CENTER_XY);
+  const trail = [CELLS[70]]; for (let k = 71; k < END; k++) trail.push(P2CELLS[k]); trail.push(CENTER_XY);
   s += `<polyline points="${trail.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ')}" fill="none" stroke="#e3b341" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 5"/>`;
   for (let n = 1; n <= 70; n++){
     const c = CELLS[n], w = BC - 4, x = c.x - BC / 2 + 2, y = c.y - BC / 2 + 2;
@@ -1369,19 +1410,19 @@ function buildBoardStatic(){
     if (rol) s += wheelIcon(x + w - 9, star ? y + w - 8 : y + 9);
     if (n === 70) s += `<polygon points="${x + w - 14},${y + 4} ${x + w - 5},${y + 9} ${x + w - 14},${y + 14}" fill="#4a0f1f"/>`;
   }
-  for (let k = 71; k <= 79; k++){
+  for (let k = 71; k < END; k++){
     const c = P2CELLS[k];
     s += `<rect x="${(c.x - 17).toFixed(1)}" y="${(c.y - 17).toFixed(1)}" width="34" height="34" rx="6" fill="#2a9d8f" stroke="#12554d"/>`;
     s += `<text x="${(c.x - 13).toFixed(1)}" y="${(c.y - 6).toFixed(1)}" font-size="9" font-weight="700" fill="#e9fffb">${k}</text>`;
     s += `<text x="${(c.x + 14).toFixed(1)}" y="${(c.y - 6).toFixed(1)}" font-size="8" font-weight="700" fill="#e9fffb" text-anchor="end">2x</text>`;
   }
   s += `<rect x="${CENTER_XY.x - 40}" y="${CENTER_XY.y - 40}" width="80" height="80" rx="10" fill="#e3b341" stroke="#8a6a12" stroke-width="2"/>`;
-  s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 2}" font-size="30" font-weight="700" fill="#4a3300" text-anchor="middle" font-family="Georgia,serif">80</text>`;
+  s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 2}" font-size="30" font-weight="700" fill="#4a3300" text-anchor="middle" font-family="Georgia,serif">${END}</text>`;
   s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 24}" font-size="8" font-weight="700" fill="#4a3300" text-anchor="middle">CHEGADA</text>`;
   $('bStatic').innerHTML = s;
 }
 function pinOffset(pos, n, k){
-  if (pos === 80) return {x: 0, y: 22};
+  if (pos === END) return {x: 0, y: 22};
   if (n === 1) return {x: 0, y: 3};
   if (n === 2) return k === 0 ? {x: -9, y: 3} : {x: 9, y: 3};
   return [{x: -9, y: -4}, {x: 9, y: -4}, {x: -9, y: 11}, {x: 9, y: 11}][k];
@@ -1458,7 +1499,7 @@ function newBoard(){
 function sanitizeBoard(b){
   const nb = newBoard();
   if (!b || typeof b !== 'object') return nb;
-  if (Array.isArray(b.pins) && b.pins.length === 2 && b.pins.every(a => Array.isArray(a) && a.length === 2 && a.every(n => Number.isInteger(n) && n >= 0 && n <= 80))) nb.pins = b.pins.map(a => a.slice());
+  if (Array.isArray(b.pins) && b.pins.length === 2 && b.pins.every(a => Array.isArray(a) && a.length === 2 && a.every(n => Number.isInteger(n) && n >= 0 && n <= END))) nb.pins = b.pins.map(a => a.slice());
   if (Array.isArray(b.p2) && b.p2.length === 2) nb.p2 = b.p2.map(v => v === 0 || v === 1 ? v : null);
   for (let p = 0; p < 2; p++) if (nb.p2[p] !== null && !(nb.pins[p][nb.p2[p]] >= 71)) nb.p2[p] = null;
   if (Array.isArray(b.colors) && b.colors.length === 2 && b.colors.every(n => Number.isInteger(n) && n >= 0 && n < PIN_COLORS.length) && b.colors[0] !== b.colors[1]) nb.colors = b.colors.slice();
@@ -1660,7 +1701,7 @@ function doMove2(p){
 }
 function applyMove2(p, out){
   const idx = B.p2[p]; let pos = B.pins[p][idx], text;
-  if (out === 'avanca'){ pos += 1; text = pos >= 80 ? 'Avança até a casa 80!' : `Avança para a casa ${pos}.`; }
+  if (out === 'avanca'){ pos += 1; text = pos >= END ? `Avança até a casa ${END}!` : `Avança para a casa ${pos}.`; }
   else if (out === 'volta'){
     pos -= 1;
     if (pos <= 70){ pos = 70; B.p2[p] = null; text = 'Volta para a casa 70 e recomeça a transição.'; }
@@ -1671,7 +1712,7 @@ function applyMove2(p, out){
   const colors = {avanca: '#2a9d8f', volta: '#c96f3f', fica: '#8d8466'}, names = {avanca: 'Avança', volta: 'Volta', fica: 'Fica'};
   res.append(h('span', {class: 'chip', style: 'background:' + colors[out]}, names[out]),
     h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, text));
-  if (pos >= 80){ setTimeout(() => boardWin(p), reduceMotion() ? 50 : 900); return; }
+  if (pos >= END){ setTimeout(() => boardWin(p), reduceMotion() ? 50 : 900); return; }
   res.append(h('button', {class: 'btn primary big', onclick: () => nextEvent()}, 'Continuar'));
   focusEl(res);
 }
