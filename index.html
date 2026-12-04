@@ -59,6 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{flex:1;display:flex;flex-direction:column;padding:0 18px 28px}
 .screen{display:none;flex:1;flex-direction:column;animation:fade .25s ease}
 .screen.active{display:flex}
+.screen{overflow-x:clip}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-bottom:40px}
 .logo{width:112px;height:112px;border-radius:26px;box-shadow:var(--shadow)}
@@ -250,6 +251,46 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .dot{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .dot.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--accent)}
 .dot[disabled]{opacity:.25;pointer-events:none}
+/* vez do jogador: faixa colorida */
+.turn{border-radius:16px;padding:10px 14px 12px;margin:4px 0 10px;background:var(--bg2);border:2px solid var(--line);color:var(--fg)}
+.turn .nm{display:block;font-size:2.1rem;line-height:1.15}
+.turn.p0{background:#2b63c4;border-color:#7fa8f2;color:#fff}
+.turn.p1{background:#c92a7c;border-color:#f39cc9;color:#fff}
+.turn.p0 small,.turn.p1 small{color:rgba(255,255,255,.9);font-weight:600}
+.turn.p0 .nm,.turn.p1 .nm{color:#fff}
+.turn.pulse{animation:tpulse .5s ease}
+@keyframes tpulse{40%{transform:scale(1.04)}}
+/* tablet (Galaxy Tab S6 Lite: ~800 px em pé, ~1280 px deitado) */
+@media (min-width:600px){
+  html{font-size:18px}
+  .app{max-width:760px}
+  main{padding:0 32px 40px}
+  .top{padding:14px 18px}
+  .logo{width:150px;height:150px;border-radius:34px}
+  h1{font-size:3rem}
+  .btn{padding:16px 26px}
+  .btn.big{font-size:1.3rem;padding:20px 40px;min-width:300px}
+  .name-input{padding:18px 20px;font-size:1.3rem}
+  .opt{padding:20px}
+  .seg.big button{padding:18px 4px}
+  .wheel-wrap{width:min(62vw,460px)}
+  .playcard{font-size:1.7rem;padding:60px 48px}
+  .fbtn{padding:24px 26px;font-size:1.5rem}
+  .free{gap:16px}
+  .die{width:84px;height:84px;font-size:2.6rem}
+  .dsum{font-size:1.5rem}
+  .dpanel{gap:16px}
+  .mv{padding:16px 18px;font-size:1.1rem}
+  .turn .nm{font-size:2.6rem}
+  .tdisp{font-size:3.6rem}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:48vh}
+  .list .txt{font-size:1.05rem}
+  .menu{width:min(380px,calc(100vw - 24px))}
+  .modal{width:min(520px,calc(100vw - 32px))}
+}
+@media (min-width:600px) and (max-width:899px){ .app.wide{max-width:820px} }
+@media (min-width:600px) and (orientation:portrait){ .board-svg{max-width:min(740px,54dvh);margin:4px auto 8px} .app.wide .turn .nm{font-size:2.1rem} .app.wide .turn{padding:6px 14px 8px;margin-bottom:6px} .dmoves{grid-template-columns:1fr 1fr} .dpanel{gap:10px;margin:4px 0 8px} }
+@media (min-width:900px){ .app.wide .board-svg{max-width:min(100%,calc(100dvh - 190px))} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -417,7 +458,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.4.2';
+const APP_VERSION = '1.4.3';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1046,7 +1087,8 @@ function showChoice(){
 function hideChoice(){ $('spinBtn').hidden = true; $('freeBox').hidden = true; }
 function turnHTML(i, rolling){
   const t = $('turn');
-  t.className = 'turn' + (rolling ? ' rolling' : '');
+  t.className = 'turn'; void t.offsetWidth;
+  t.className = 'turn' + (rolling ? ' rolling' : ' p' + i + ' pulse');
   t.innerHTML = '';
   t.append(h('small', {}, rolling ? 'Sorteando a vez…' : 'Vez de'), h('span', {class: 'nm p' + i}, pname(i)));
 }
