@@ -1,6 +1,6 @@
 // Em Trenós - service worker
 // A cada nova versão do app, troque o número abaixo (e o APP_VERSION no index.html).
-const VERSION = '1.4.0';
+const VERSION = '1.4.2';
 const CACHE = 'em-trenos-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 

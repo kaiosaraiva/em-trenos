@@ -417,7 +417,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.2';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -619,37 +619,116 @@ function addSeeds(version, seeds){
   S.seeded[version] = true;
   return n;
 }
-/* Cartas quentes novas da versão 1.4. Entram uma única vez e só somam. */
-const SEED_14 = {
+/* Quentes da 1.4 reescritos em 1.4.1: as versões antigas (texto idêntico) saem uma única vez. */
+const OLD_14 = ["Dê um beijo demorado de 1 minuto, sem usar as mãos.", "Escolha um lugar do corpo do outro e beije por 30 segundos.", "Com os olhos vendados, deixe o outro te beijar onde quiser por 1 minuto.", "Faça uma massagem sensual de 2 minutos nas costas do outro.", "Sussurre no ouvido do outro o que você gostaria de fazer com ele(a) hoje à noite.", "Tire uma peça de roupa do outro, bem devagar.", "Dance de forma sensual para o outro por 1 minuto.", "Passe um cubo de gelo pelo pescoço do outro, devagar, por 30 segundos.", "Conte a sua fantasia favorita para o outro, com detalhes.", "Deixe o outro escolher uma posição e ficar assim por 1 minuto, abraçados.", "Beije o outro do pescoço até o ouvido, bem devagar, por 1 minuto.", "Digite no celular uma mensagem provocante para o outro ler em voz alta.", "Morda de leve, e com carinho, um lugar que o outro escolher.", "Faça o outro adivinhar, de olhos fechados, onde você vai beijar. Errou, perde uma peça de roupa.", "Diga três coisas que mais te excitam no corpo do outro, olhando nos olhos.", "Faça um strip tease de 1 minuto para a plateia de uma pessoa só.", "Deixe o outro tirar a sua blusa, usando só a boca.", "Sente no colo do outro e conte uma safadeza no ouvido dele.", "Beije cada parte do corpo dele que você quiser, por 1 minuto, em silêncio.", "Imite sua melhor cara de sedutora e peça um beijo do jeito mais provocante que conseguir.", "Tire a camisa bem devagar, olhando nos olhos dela.", "Fale no ouvido dela, com voz baixa e lenta, o que você mais gosta no corpo dela.", "Faça uma massagem de 3 minutos nos pés dela, subindo devagar pelas pernas.", "Beije o pescoço dela por 1 minuto, sem usar as mãos.", "Deixe ela escolher uma parte do seu corpo para ser massageada por 2 minutos."];
+function removeOld14(){
+  if (S.seeded.rm14) return;
+  const set = new Set(OLD_14.map(t => t.toLowerCase()));
+  const gone = new Set(S.cards.pesado.filter(c => set.has(c.t.toLowerCase())).map(c => c.id));
+  S.cards.pesado = S.cards.pesado.filter(c => !gone.has(c.id));
+  S.remaining.pesado = S.remaining.pesado.filter(id => !gone.has(id));
+  S.seeded.rm14 = true;
+}
+/* Cartas da versão 1.4.1, todas no ponto de vista de quem lê. Entram uma única vez e só somam. */
+const SEED_141 = {
+  verdade: ["Qual é a sua mania mais estranha?", "Qual foi o seu maior mico em público?", "Qual comida você nunca dividiria comigo?", "Qual música você canta no banho?", "Qual é o seu talento mais inútil?", "Qual foi a pior roupa que você já usou na vida?", "Qual filme ou série você já assistiu mais de 3 vezes?", "Qual foi o apelido mais ridículo que você já teve?", "Se você tivesse um dia de folga sem fazer nada, o que faria?", "Você é mais de bagunça ou de limpeza? Qual é a sua pior mania?", "Qual é o seu maior medo bobo?", "Qual é a coisa mais estranha que você já comeu?", "Com qual personagem de desenho animado você mais se parece?", "Qual foi o pior presente que você já recebeu?", "Qual é o seu hábito mais preguiçoso?", "O que você faz quando está sozinho(a) em casa e acha que ninguém vê?", "Qual é a sua pior habilidade na cozinha?", "Qual foi a pior nota que você já tirou na escola?", "Qual foi a coisa mais inútil que você já comprou?", "Qual é o seu maior vício em redes sociais?", "Qual foi a melhor viagem da sua vida?", "O que você faria se ganhasse na loteria amanhã?", "Qual foi o melhor conselho que você já recebeu?", "Qual profissão você teria se pudesse escolher qualquer uma?", "Qual foi o dia mais feliz da sua vida?", "Qual qualidade sua você acha que as pessoas não percebem?", "Do que você sente mais saudade da infância?", "Qual foi a melhor fase da sua vida até hoje?", "Qual lugar do mundo você mais quer conhecer?", "Que habilidade você gostaria de aprender?", "Qual foi a decisão mais difícil que você já tomou?", "O que você mudaria em si mesmo(a) se pudesse?", "Quem é a pessoa que mais te inspira?", "Qual foi a maior mudança que você já fez na vida?", "Qual é a sua melhor lembrança com a sua família?", "O que mais te irrita no dia a dia?", "Qual é o seu maior sonho que ainda não realizou?", "Qual foi o melhor show ou evento a que você já foi?", "Qual é a sua maior qualidade e o seu maior defeito?", "O que você mais valoriza em uma amizade?", "Qual foi a maior mentira que você contou para os seus pais?", "Qual foi a maior bebedeira da sua vida e o que aconteceu?", "Qual foi a coisa mais errada que você já fez escondido(a)?", "Você já colou em prova? Conta como foi.", "Qual foi a pior mentira que você já me contou?", "Qual foi o dia em que você mais passou vergonha por causa de bebida?", "Você já ficou com alguém só para fazer ciúmes em outra pessoa?", "Qual foi a pior coisa que você já falou de alguém pelas costas?", "Você já fingiu estar doente para faltar a algum compromisso?", "Qual foi a coisa mais ridícula que você já fez para impressionar alguém?", "Qual foi a maior bobagem que você já fez por causa de ciúme?", "Qual foi a pior coisa que você já fez num momento de raiva?", "Você já pegou algo que não era seu? O quê?", "Qual foi a maior fofoca que você já espalhou?", "Você já mentiu sobre a sua idade, o seu peso ou o seu emprego?", "Qual foi a pior desculpa que você já deu para fugir de um convite?", "Você já parou de falar com alguém por causa de uma briga boba?", "Qual foi a coisa mais irresponsável que você fez na adolescência?", "Qual foi a maior confusão em que você já se meteu?", "Qual mania minha você finge que não incomoda?"],
+  desafio: ["Imite o meu jeito de falar por 30 segundos.", "Faça uma dancinha ridícula por 30 segundos.", "Cante o refrão da última música que você ouviu, bem alto.", "Fale 30 segundos sem parar sobre o seu prato favorito, como se fosse um comercial.", "Faça a sua melhor cara de susto e segure por 10 segundos.", "Imite um animal por 20 segundos, e eu tenho que adivinhar qual é.", "Conte uma piada. Se eu não rir, você paga uma prenda à minha escolha.", "Ande de quatro como um bicho pela sala por 30 segundos.", "Fale com voz de robô pelos próximos 2 minutos.", "Faça uma pose de modelo de revista e eu te dou uma nota.", "Tente me fazer rir sem encostar em mim. Você tem 1 minuto.", "Invente uma história na hora, com começo, meio e fim, em 1 minuto.", "Faça mímica por 1 minuto para eu adivinhar o nome de um filme.", "Me dê 5 elogios seguidos, sem repetir nenhum.", "Fale o alfabeto de trás para frente.", "Faça 10 agachamentos agora, e eu conto.", "Imite uma pessoa famosa e eu preciso adivinhar quem é.", "Faça uma declaração de amor exagerada para um objeto da sala.", "Fique 1 minuto equilibrado(a) em um pé só, enquanto eu tento te distrair.", "Diga um trava-língua 3 vezes seguidas sem errar.", "Me mostre a última foto que você tirou.", "Me mostre o último vídeo que você assistiu.", "Me mostre as músicas que você mais ouviu ultimamente.", "Faça um café, um chá ou um lanche rápido para mim.", "Me dê um abraço de 20 segundos.", "Escolha uma música e coloque para tocar, e a gente dança uma vez.", "Faça um desenho de nós dois em 1 minuto.", "Me mostre o último meme que você salvou.", "Me conte um segredo bobo que você nunca contou para ninguém.", "Diga 3 coisas pelas quais você é grato(a) hoje.", "Faça uma massagem de 1 minuto nos meus ombros.", "Escreva uma frase carinhosa em um papel e esconda para eu encontrar depois.", "Me mostre qual foi a última coisa que você pesquisou na internet.", "Me dê uma nota de 0 a 10 para o seu dia de hoje e explique.", "Me conte como você era aos 10 anos de idade.", "Me faça uma pergunta que você sempre quis fazer e nunca fez.", "Escolha um destino e me convença em 1 minuto a viajar para lá.", "Escolha um filme para vermos hoje e defenda a sua escolha em 30 segundos.", "Me mostre a foto mais antiga que você tem no celular.", "Faça um brinde comigo, com o que tiver na mão, e diga uma frase bonita.", "Leia em voz alta a última mensagem que você mandou para um amigo.", "Mande agora uma mensagem engraçada para um amigo e me mostre a resposta.", "Me conte uma mentira sua que quase foi descoberta.", "Mostre como você finge que está gostando de um presente.", "Fale o nome de 3 pessoas que já te irritaram, sem dizer o sobrenome.", "Me conte o seu maior mico em um encontro.", "Imite uma mania minha que você acha engraçada.", "Aguente 30 segundos de cócegas minhas sem rir.", "Me conte a sua maior mentira para escapar de uma festa.", "Diga o nome do seu primeiro crush e conte como foi.", "Me conte a sua maior vergonha na escola.", "Me mostre o aplicativo do seu celular que você mais tem vergonha de usar.", "Me conte quem você já stalkeou nas redes sociais.", "Diga a primeira coisa que pensou quando me viu pela primeira vez, mesmo que não seja bonita.", "Escolha: confessar uma mentira ou pagar uma prenda à minha escolha.", "Diga o apelido que os seus amigos te dão pelas costas.", "Imite como eu fico quando estou bravo(a).", "Conte o maior perrengue que você já passou em uma viagem.", "Fale uma coisa que você fez e que nunca me contou.", "Faça uma ligação de vídeo rápida para um amigo só para dizer que está com saudade.", "Faça uma pose de super-herói e fique assim por 15 segundos.", "Me conte qual foi o último sonho esquisito que você teve.", "Diga três coisas que você faria se ficasse invisível por um dia.", "Faça uma careta de cada emoção que eu disser."],
+  eununca: [
+    {t: "Eu nunca chorei assistindo a um comercial.", to: 'desafio'},
+    {t: "Eu nunca dormi no cinema.", to: 'verdade'},
+    {t: "Eu nunca comi pizza com garfo e faca.", to: 'verdade'},
+    {t: "Eu nunca cantei no chuveiro.", to: 'desafio'},
+    {t: "Eu nunca tropecei em público e fingi que nada aconteceu.", to: 'verdade'},
+    {t: "Eu nunca fingi que sabia dançar.", to: 'verdade'},
+    {t: "Eu nunca falei sozinho(a) em voz alta.", to: 'desafio'},
+    {t: "Eu nunca perdi o ônibus por dormir demais.", to: 'verdade'},
+    {t: "Eu nunca mandei mensagem para a pessoa errada.", to: 'verdade'},
+    {t: "Eu nunca comi algo que caiu no chão.", to: 'desafio'},
+    {t: "Eu nunca me perdi em um lugar que eu já conhecia.", to: 'verdade'},
+    {t: "Eu nunca assisti a uma série inteira em um dia.", to: 'verdade'},
+    {t: "Eu nunca esqueci o aniversário de um amigo.", to: 'desafio'},
+    {t: "Eu nunca usei a roupa do avesso sem perceber.", to: 'verdade'},
+    {t: "Eu nunca joguei videogame até de madrugada.", to: 'verdade'},
+    {t: "Eu nunca dei risada na hora errada.", to: 'desafio'},
+    {t: "Eu nunca perdi o celular dentro de casa.", to: 'verdade'},
+    {t: "Eu nunca comi um doce escondido.", to: 'verdade'},
+    {t: "Eu nunca chamei alguém pelo nome errado.", to: 'desafio'},
+    {t: "Eu nunca pedi comida só para não ter que cozinhar.", to: 'verdade'},
+    {t: "Eu nunca viajei para outro país.", to: 'verdade'},
+    {t: "Eu nunca andei de avião.", to: 'desafio'},
+    {t: "Eu nunca fiz uma tatuagem.", to: 'verdade'},
+    {t: "Eu nunca quebrei um osso.", to: 'verdade'},
+    {t: "Eu nunca fui a um show de música ao vivo.", to: 'desafio'},
+    {t: "Eu nunca acampei.", to: 'verdade'},
+    {t: "Eu nunca andei de montanha-russa.", to: 'verdade'},
+    {t: "Eu nunca morei sozinho(a).", to: 'desafio'},
+    {t: "Eu nunca aprendi a tocar um instrumento.", to: 'verdade'},
+    {t: "Eu nunca fiz aula de dança.", to: 'verdade'},
+    {t: "Eu nunca fui a um jogo de futebol no estádio.", to: 'desafio'},
+    {t: "Eu nunca mudei o cabelo por impulso.", to: 'verdade'},
+    {t: "Eu nunca trabalhei de graça.", to: 'verdade'},
+    {t: "Eu nunca adotei um animal.", to: 'desafio'},
+    {t: "Eu nunca perdi um voo.", to: 'verdade'},
+    {t: "Eu nunca doei sangue.", to: 'verdade'},
+    {t: "Eu nunca entrei no mar à noite.", to: 'desafio'},
+    {t: "Eu nunca plantei uma árvore.", to: 'verdade'},
+    {t: "Eu nunca andei a cavalo.", to: 'verdade'},
+    {t: "Eu nunca fui pego(a) pela minha mãe bebendo.", to: 'desafio'},
+    {t: "Eu nunca colei em prova.", to: 'verdade'},
+    {t: "Eu nunca fingi estar doente para faltar ao trabalho ou à escola.", to: 'verdade'},
+    {t: "Eu nunca menti sobre onde eu estava.", to: 'desafio'},
+    {t: "Eu nunca li as mensagens de outra pessoa sem ela saber.", to: 'verdade'},
+    {t: "Eu nunca bebi até passar mal.", to: 'verdade'},
+    {t: "Eu nunca falei mal de um amigo pelas costas.", to: 'desafio'},
+    {t: "Eu nunca peguei algo que não era meu.", to: 'verdade'},
+    {t: "Eu nunca fiquei com alguém só para esquecer outra pessoa.", to: 'verdade'},
+    {t: "Eu nunca stalkeei o perfil de um ex nas redes sociais.", to: 'desafio'},
+    {t: "Eu nunca saí de casa escondido(a).", to: 'verdade'},
+    {t: "Eu nunca dirigi sem ter carteira.", to: 'verdade'},
+    {t: "Eu nunca mandei mensagem de madrugada e me arrependi no dia seguinte.", to: 'desafio'},
+    {t: "Eu nunca passei a noite fora sem avisar ninguém.", to: 'verdade'},
+    {t: "Eu nunca inventei uma desculpa para não sair com alguém.", to: 'verdade'},
+    {t: "Eu nunca fingi não ter visto a mensagem de alguém.", to: 'desafio'},
+    {t: "Eu nunca disse \"estou chegando\" ainda estando em casa.", to: 'verdade'},
+    {t: "Eu nunca joguei a culpa em outra pessoa por algo que eu fiz.", to: 'verdade'},
+    {t: "Eu nunca fui expulso(a) de algum lugar.", to: 'desafio'},
+    {t: "Eu nunca apaguei uma mensagem antes que alguém visse.", to: 'verdade'},
+    {t: "Eu nunca vomitei em um lugar público por causa de bebida.", to: 'verdade'},
+    {t: "Eu nunca peguei no sono no meio de uma conversa.", to: 'desafio'},
+    {t: "Eu nunca me escondi para não atender uma ligação.", to: 'verdade'},
+    {t: "Eu nunca comi comida estragada sem saber.", to: 'verdade'},
+    {t: "Eu nunca fiquei trancado(a) para fora de casa.", to: 'desafio'}
+  ],
   pesado: [
-    {t: "Dê um beijo demorado de 1 minuto, sem usar as mãos.", for: 'geral'},
-    {t: "Escolha um lugar do corpo do outro e beije por 30 segundos.", for: 'geral'},
-    {t: "Com os olhos vendados, deixe o outro te beijar onde quiser por 1 minuto.", for: 'geral'},
-    {t: "Faça uma massagem sensual de 2 minutos nas costas do outro.", for: 'geral'},
-    {t: "Sussurre no ouvido do outro o que você gostaria de fazer com ele(a) hoje à noite.", for: 'geral'},
-    {t: "Tire uma peça de roupa do outro, bem devagar.", for: 'geral'},
-    {t: "Dance de forma sensual para o outro por 1 minuto.", for: 'geral'},
-    {t: "Passe um cubo de gelo pelo pescoço do outro, devagar, por 30 segundos.", for: 'geral'},
-    {t: "Conte a sua fantasia favorita para o outro, com detalhes.", for: 'geral'},
-    {t: "Deixe o outro escolher uma posição e ficar assim por 1 minuto, abraçados.", for: 'geral'},
-    {t: "Beije o outro do pescoço até o ouvido, bem devagar, por 1 minuto.", for: 'geral'},
-    {t: "Digite no celular uma mensagem provocante para o outro ler em voz alta.", for: 'geral'},
-    {t: "Morda de leve, e com carinho, um lugar que o outro escolher.", for: 'geral'},
-    {t: "Faça o outro adivinhar, de olhos fechados, onde você vai beijar. Errou, perde uma peça de roupa.", for: 'geral'},
-    {t: "Diga três coisas que mais te excitam no corpo do outro, olhando nos olhos.", for: 'geral'},
-    {t: "Faça um strip tease de 1 minuto para a plateia de uma pessoa só.", for: 'ela'},
-    {t: "Deixe o outro tirar a sua blusa, usando só a boca.", for: 'ela'},
-    {t: "Sente no colo do outro e conte uma safadeza no ouvido dele.", for: 'ela'},
-    {t: "Beije cada parte do corpo dele que você quiser, por 1 minuto, em silêncio.", for: 'ela'},
-    {t: "Imite sua melhor cara de sedutora e peça um beijo do jeito mais provocante que conseguir.", for: 'ela'},
-    {t: "Tire a camisa bem devagar, olhando nos olhos dela.", for: 'ele'},
-    {t: "Fale no ouvido dela, com voz baixa e lenta, o que você mais gosta no corpo dela.", for: 'ele'},
-    {t: "Faça uma massagem de 3 minutos nos pés dela, subindo devagar pelas pernas.", for: 'ele'},
-    {t: "Beije o pescoço dela por 1 minuto, sem usar as mãos.", for: 'ele'},
-    {t: "Deixe ela escolher uma parte do seu corpo para ser massageada por 2 minutos.", for: 'ele'}
+    {t: "Me dê um beijo demorado de 1 minuto, sem usar as mãos.", for: 'geral'},
+    {t: "Escolha um lugar do meu corpo e beije por 30 segundos.", for: 'geral'},
+    {t: "Me deixe te beijar onde eu quiser por 1 minuto, de olhos vendados.", for: 'geral'},
+    {t: "Faça uma massagem sensual de 2 minutos nas minhas costas.", for: 'geral'},
+    {t: "Sussurre no meu ouvido o que você gostaria de fazer comigo hoje à noite.", for: 'geral'},
+    {t: "Tire uma peça da minha roupa, bem devagar.", for: 'geral'},
+    {t: "Dance de forma sensual para mim por 1 minuto.", for: 'geral'},
+    {t: "Passe um cubo de gelo pelo meu pescoço, devagar, por 30 segundos.", for: 'geral'},
+    {t: "Conte para mim a sua fantasia favorita, com detalhes.", for: 'geral'},
+    {t: "Eu escolho uma posição e ficamos assim, abraçados, por 1 minuto.", for: 'geral'},
+    {t: "Beije o meu pescoço até o ouvido, bem devagar, por 1 minuto.", for: 'geral'},
+    {t: "Digite no celular uma mensagem provocante e me entregue para eu ler em voz alta.", for: 'geral'},
+    {t: "Morda de leve, e com carinho, um lugar que eu escolher.", for: 'geral'},
+    {t: "Vou fechar os olhos e adivinhar onde você vai me beijar. Se eu errar, tiro uma peça de roupa.", for: 'geral'},
+    {t: "Me diga três coisas que mais te excitam no meu corpo, olhando nos meus olhos.", for: 'geral'},
+    {t: "Faça um strip tease de 1 minuto só para mim.", for: 'ela'},
+    {t: "Me deixe tirar a sua blusa usando só a boca.", for: 'ela'},
+    {t: "Sente no meu colo e conte uma safadeza no meu ouvido.", for: 'ela'},
+    {t: "Beije cada parte do meu corpo que você quiser, por 1 minuto, em silêncio.", for: 'ela'},
+    {t: "Faça a sua melhor cara de sedutora e me peça um beijo do jeito mais provocante que conseguir.", for: 'ela'},
+    {t: "Tire a camisa bem devagar, olhando nos meus olhos.", for: 'ele'},
+    {t: "Fale no meu ouvido, com voz baixa e lenta, o que você mais gosta no meu corpo.", for: 'ele'},
+    {t: "Faça uma massagem de 3 minutos nos meus pés, subindo devagar pelas pernas.", for: 'ele'},
+    {t: "Beije o meu pescoço por 1 minuto, sem usar as mãos.", for: 'ele'},
+    {t: "Eu escolho uma parte do seu corpo e vou massageá-la por 2 minutos.", for: 'ele'}
   ]
 };
-const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4', SEED_14);
+removeOld14();
+const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141);
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
@@ -1056,6 +1135,11 @@ function askDesafio(intro){
 }
 /* Eu nunca: quem já fez segue para Verdade ou Desafio, conforme o destino da carta. */
 function euDid(card){
+  if (B && B.ph2 && !B.extraUsed){      // fase 2: "já fiz" no Eu nunca rende uma roleta extra, antes da roleta de avanço
+    B.extraUsed = true;
+    const i = B.q.findIndex(e => e.t === 'move2'), ev = {t: 'roleta', who: B.cur, label: 'Roleta extra, por causa do "já fiz".'};
+    if (i >= 0) B.q.splice(i, 0, ev); else B.q.push(ev);
+  }
   if (card.to === 'desafio') askDesafio('Já fez! Agora vem um desafio. Como você quer?');
   else reveal('verdade');
 }
@@ -1453,12 +1537,12 @@ $('boardSvg').addEventListener('click', e => {
   if (g) choosePin(+g.dataset.p, +g.dataset.i);
 });
 
-/* roleta de avanço (fase 2): avança, volta ou fica */
+/* roleta de avanço (fase 2): avança ou fica, 50% cada */
 function buildWheel2(){
-  const order = ['avanca', 'volta', 'fica'], col = {avanca: '#2a9d8f', volta: '#c96f3f', fica: '#8d8466'}, txt = {avanca: 'Avança', volta: 'Volta', fica: 'Fica'};
+  const order = ['avanca', 'fica'], col = {avanca: '#2a9d8f', fica: '#8d8466'}, txt = {avanca: 'Avança', fica: 'Fica'};
   let s = '';
   for (let i = 0; i < 6; i++){
-    const cat = order[i % 3], a0 = i * 60, a1 = a0 + 60, c = a0 + 30;
+    const cat = order[i % 2], a0 = i * 60, a1 = a0 + 60, c = a0 + 30;
     const o0 = pol(100, a0), o1 = pol(100, a1), i0 = pol(36, a0), i1 = pol(36, a1);
     s += `<path d="M${i0} L${o0} A100 100 0 0 1 ${o1} L${i1} A36 36 0 0 0 ${i0} Z" fill="${col[cat]}" stroke="var(--card)" stroke-width="2"/>`;
     s += `<text transform="rotate(${c}) translate(0,-68)" text-anchor="middle" dominant-baseline="middle" fill="#fff7ea" font-family="Georgia,serif" font-weight="700" font-size="12">${txt[cat]}</text>`;
@@ -1467,7 +1551,7 @@ function buildWheel2(){
   $('wheel2').innerHTML = s;
 }
 function spinGeneric(el, order, key, cb){
-  const f = fq(key), idx = f !== null ? f : rand(order.length), i = idx + order.length * rand(2);
+  const f = fq(key), idx = f !== null ? f : rand(order.length), i = idx + order.length * rand(6 / order.length);
   const center = i * 60 + 30, jitter = (Math.random() - 0.5) * 36;
   el._rot = el._rot || 0;
   const base = (((-center - el._rot) % 360) + 360) % 360;
@@ -1564,7 +1648,7 @@ async function rollInit(){
 function boardTurnBegin(){
   if (!B) return;
   const p = G.current;
-  B.busy = false; B.moves = null; B.cur = p; B.q = [];
+  B.busy = false; B.moves = null; B.cur = p; B.q = []; B.ph2 = false; B.extraUsed = false;
   G.actor = null; G.onCardDone = null;
   $('initPanel').hidden = true; $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
   $('result').innerHTML = ''; $('dSum').textContent = ''; $('dMoves').innerHTML = '';
@@ -1647,7 +1731,10 @@ function afterMove(p, i, m){
   }
   if (m.kind === 'enter2'){
     B.p2[p] = i; renderPins();
-    evs.push({t: 'notice', text: `${pname(p)} chegou à casa 71 e entra na fase 2! O outro pino fica parado.`});
+    evs.push({t: 'notice', text: `${pname(p)} chegou à casa 71 e entra na fase 2! O outro pino fica parado. Agora gira as duas roletas.`},
+      {t: 'roleta', who: p, label: 'Roleta dupla (1 de 2).'},
+      {t: 'roleta', who: p, label: 'Roleta dupla (2 de 2).'});
+    B.ph2 = true; B.extraUsed = false;
   } else if (isRoleta(m.to)){
     evs.push({t: 'roleta', who: p, label: `Casa ${m.to}: roleta!`});
   }
@@ -1655,6 +1742,7 @@ function afterMove(p, i, m){
   startEvents(evs);
 }
 function startPhase2(p){
+  B.ph2 = true; B.extraUsed = false;
   startEvents([
     {t: 'roleta', who: p, label: 'Roleta dupla (1 de 2).'},
     {t: 'roleta', who: p, label: 'Roleta dupla (2 de 2).'},
@@ -1692,24 +1780,20 @@ function nextEvent(){
 function doMove2(p){
   G.actor = p;
   $('wheel2Box').hidden = false; $('spin2Btn').hidden = false;
-  $('result').append(h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(p)}: avança, volta ou fica?`));
+  $('result').append(h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(p)}: avança ou fica?`));
   focusEl($('wheel2Box'));
   $('spin2Btn').onclick = () => {
     $('spin2Btn').hidden = true; $('result').innerHTML = '';
-    spinGeneric($('wheel2'), ['avanca', 'volta', 'fica'], 'Spin2', out => { $('wheel2Box').hidden = true; applyMove2(p, out); });
+    spinGeneric($('wheel2'), ['avanca', 'fica'], 'Spin2', out => { $('wheel2Box').hidden = true; applyMove2(p, out); });
   };
 }
 function applyMove2(p, out){
   const idx = B.p2[p]; let pos = B.pins[p][idx], text;
   if (out === 'avanca'){ pos += 1; text = pos >= END ? `Avança até a casa ${END}!` : `Avança para a casa ${pos}.`; }
-  else if (out === 'volta'){
-    pos -= 1;
-    if (pos <= 70){ pos = 70; B.p2[p] = null; text = 'Volta para a casa 70 e recomeça a transição.'; }
-    else text = `Volta para a casa ${pos}.`;
-  } else text = 'Fica onde está.';
+  else text = 'Fica onde está.';
   B.pins[p][idx] = pos; renderPins();
   const res = $('result'); res.innerHTML = '';
-  const colors = {avanca: '#2a9d8f', volta: '#c96f3f', fica: '#8d8466'}, names = {avanca: 'Avança', volta: 'Volta', fica: 'Fica'};
+  const colors = {avanca: '#2a9d8f', fica: '#8d8466'}, names = {avanca: 'Avança', fica: 'Fica'};
   res.append(h('span', {class: 'chip', style: 'background:' + colors[out]}, names[out]),
     h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, text));
   if (pos >= END){ setTimeout(() => boardWin(p), reduceMotion() ? 50 : 900); return; }
