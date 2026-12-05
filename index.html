@@ -458,7 +458,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.4.3';
+const APP_VERSION = '1.4.4';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -768,8 +768,116 @@ const SEED_141 = {
     {t: "Eu escolho uma parte do seu corpo e vou massageá-la por 2 minutos.", for: 'ele'}
   ]
 };
+/* Cartas da versão 1.4.4: servem também para quem acabou de se conhecer. Entram uma única vez e só somam. */
+const SEED_144 = {
+  verdade: ["Qual foi o melhor beijo que você já deu?", "O que mais te atrai em uma pessoa logo de cara?", "Qual foi o seu primeiro beijo e como foi?", "Qual foi o seu pior encontro?", "Qual é a sua ideia de encontro perfeito?", "O que faz você perder o interesse em alguém rapidinho?", "Você é de se apaixonar rápido ou devagar?", "Qual é o seu maior defeito na paquera?", "Qual foi a coisa mais romântica que alguém já fez por você?", "Qual é a sua maior qualidade que poucas pessoas descobrem?", "O que você procura hoje: algo sério, algo casual ou ainda está descobrindo?", "Qual é o seu tipo de pessoa, fisicamente?", "Qual é a primeira coisa que você nota em alguém?", "Você acredita em amor à primeira vista?", "Qual é o seu maior arrependimento amoroso?", "Qual cantada já funcionou com você?", "O que você acha mais atraente em um beijo?", "Você prefere ser conquistado(a) ou conquistar?", "Qual foi o seu último crush?", "O que você achou do nosso primeiro contato?", "Qual parte de mim você notou primeiro?", "O que você imaginou que aconteceria hoje antes de me encontrar?", "Você já pensou em me beijar antes de a gente se beijar? Quando?", "Qual é o seu ponto mais sensível ao toque?", "Onde você mais gosta de ser beijado(a)?", "Você é mais de carinho ou de pegada?", "Qual é o lugar mais inusitado em que você já beijou alguém?", "O que te deixa arrepiado(a)?", "Qual cheiro você acha irresistível em uma pessoa?", "Qual foi a roupa que mais te fez sentir sexy?", "Qual música você colocaria para criar um clima?", "Você prefere clima de luz acesa ou apagada?", "Qual foi o maior tempo que você já ficou sem beijar alguém?", "O que você acha mais sexy em alguém: o jeito, o olhar ou a voz?", "Você já se interessou por alguém por causa da voz?", "Qual foi a paquera mais ousada que você já fez?", "Em que lugar você gostaria de me levar em um segundo encontro?", "Você já ficou com alguém que tinha acabado de conhecer? Como foi?", "O que você faria se eu te desse um beijo agora?", "Como foi o nosso primeiro contato, na sua versão?", "Qual foi a maior mentira que você já contou para impressionar alguém?", "Você já passou a noite com alguém e se arrependeu de manhã?", "Você já ficou com duas pessoas na mesma semana?", "Qual foi a pior cantada que você já deu?", "Você já mandou um áudio para a pessoa errada?", "Você já fingiu gostar de alguém só para não magoar?", "Qual foi o maior fora que você já levou?", "Qual foi a maior vergonha que você já passou em um encontro?", "Você já deu um fora em alguém de um jeito de que se arrependeu depois?", "Você já bebeu demais em um encontro?", "Qual foi a coisa mais maluca que você já fez por uma paixão?", "Você já terminou algo por mensagem?", "Você já bloqueou alguém sem explicar?", "Você já se arrependeu de um beijo?", "Qual foi a maior mentira que você já contou em um aplicativo de relacionamento?", "Qual foi a sua pior experiência em um aplicativo de relacionamento?", "Qual foi o pior apelido carinhoso que já te deram?", "Qual é o seu maior segredo bobo da adolescência?", "Qual foi a coisa mais ousada que você já fez em público?"],
+  desafio: ["Me dê um beijo demorado no rosto.", "Me diga uma cantada, a melhor que você tiver.", "Segure a minha mão por 1 minuto sem falar nada.", "Olhe nos meus olhos por 30 segundos e depois me diga o que viu.", "Me dê um elogio que ninguém nunca me deu.", "Chegue com o rosto bem perto do meu e pare a um dedo de distância, por 10 segundos.", "Me dê um abraço apertado de 20 segundos.", "Desenhe um coração nas minhas costas com o dedo.", "Faça uma massagem de 1 minuto nas minhas mãos.", "Faça cócegas em mim por 15 segundos, e eu tento aguentar.", "Me conte o que mais te atraiu em mim, olhando nos meus olhos.", "Diga o meu nome do jeito mais sedutor que conseguir.", "Fale baixinho, perto do meu ouvido, qual foi a sua primeira impressão de mim.", "Vamos jogar pedra, papel e tesoura: quem perder dá um beijo na mão do outro.", "Dê uma nota de 0 a 10 para o meu sorriso e explique.", "Me ensine um passo de dança e dance comigo por 1 minuto.", "Encoste a sua testa na minha e fique em silêncio por 20 segundos.", "Faça um brinde ao nosso encontro com a frase mais romântica que lembrar.", "Cheire o meu pescoço e diga o que sentiu.", "Faça mímica de uma profissão e eu adivinho.", "Conte uma piada ruim com a cara mais séria possível.", "Imite o som de três animais em 20 segundos.", "Fale por 30 segundos usando só palavras que comecem com a letra M.", "Escolha uma música e vamos cantar um trecho juntos.", "Me mostre o emoji que você mais usa no celular e me conte por quê.", "Fale uma frase em outro idioma, nem que seja inventado.", "Faça uma pose engraçada e fique parado(a) por 15 segundos.", "Me conte três coisas sobre você que quase ninguém sabe.", "Diga o que você pediria se tivesse um desejo, mas não vale dinheiro.", "Dê um apelido carinhoso para mim e explique o porquê.", "Faça a imitação de um personagem de filme.", "Vamos fazer uma careta juntos e segurar por 10 segundos.", "Tente ficar 20 segundos sem piscar enquanto eu te olho.", "Me conte um mico que o seu melhor amigo ainda lembra.", "Me ensine uma gíria da sua cidade.", "Escolha uma frase e fale 5 vezes seguidas, bem rápido, sem errar.", "Invente uma música de 20 segundos sobre mim.", "Me conte qual foi a sua cantada favorita para dar em alguém.", "Me beije como se fosse o nosso primeiro beijo.", "Me beije como se fosse o último beijo da sua vida.", "Dê um beijo em cada um dos meus dedos, bem devagar.", "Passe a ponta dos dedos no meu braço, devagar, por 20 segundos.", "Escolha: um beijo na boca ou uma prenda à minha escolha.", "Me diga uma coisa ousada que você gostaria de fazer comigo, mas nunca falou.", "Me conte o seu pensamento mais safado desde que a gente se encontrou.", "Dance bem colado(a) comigo por 1 minuto.", "Fique encostado(a) em mim por 1 minuto, sem falar nada.", "Me dê um beijo de 15 segundos e depois me dê uma nota.", "Faça uma massagem de 1 minuto no meu pescoço.", "Me diga, de olhos fechados, onde você quer ser beijado(a) agora.", "Me puxe pela mão e me dê um abraço bem demorado.", "Dê um beijo atrás da minha orelha.", "Arrume o meu cabelo ou a minha roupa, bem devagar, sem desviar o olhar.", "Me conte como você imagina o nosso próximo encontro, em detalhes.", "Me diga uma palavra que descreve o que você sente agora, sem explicar.", "Faça uma pergunta provocante para mim, e eu respondo com sinceridade.", "Me beije no pescoço, uma vez, bem devagar.", "Fale em voz baixa uma coisa que você gostaria de me ouvir dizer.", "Me deixe escolher uma música e dance comigo olhando nos meus olhos.", "Faça a sua melhor cara de paquera e segure por 10 segundos."],
+  eununca: [
+    {t: "Eu nunca beijei alguém no primeiro encontro.", to: 'desafio'},
+    {t: "Eu nunca mandei uma mensagem de bom dia para alguém por quem eu estava a fim.", to: 'verdade'},
+    {t: "Eu nunca passei horas olhando o perfil de alguém.", to: 'verdade'},
+    {t: "Eu nunca estraguei um primeiro encontro por nervosismo.", to: 'desafio'},
+    {t: "Eu nunca dei meu número para um desconhecido na rua.", to: 'verdade'},
+    {t: "Eu nunca fui a um encontro às cegas.", to: 'verdade'},
+    {t: "Eu nunca conheci alguém por aplicativo.", to: 'desafio'},
+    {t: "Eu nunca levei um fora.", to: 'verdade'},
+    {t: "Eu nunca dei um fora em alguém.", to: 'verdade'},
+    {t: "Eu nunca chorei por causa de uma paixão.", to: 'desafio'},
+    {t: "Eu nunca fiquei com alguém de outra cidade.", to: 'verdade'},
+    {t: "Eu nunca me declarei para alguém por mensagem.", to: 'verdade'},
+    {t: "Eu nunca fingi não estar a fim de alguém que eu estava.", to: 'desafio'},
+    {t: "Eu nunca fiquei com um amigo ou uma amiga de um amigo.", to: 'verdade'},
+    {t: "Eu nunca pedi um beijo.", to: 'verdade'},
+    {t: "Eu nunca dancei coladinho(a) com um desconhecido.", to: 'desafio'},
+    {t: "Eu nunca fiz ciúmes de propósito.", to: 'verdade'},
+    {t: "Eu nunca tive um crush em alguém bem mais velho(a).", to: 'verdade'},
+    {t: "Eu nunca fiquei desesperado(a) esperando resposta de mensagem.", to: 'desafio'},
+    {t: "Eu nunca ensaiei o que ia dizer antes de um encontro.", to: 'verdade'},
+    {t: "Eu nunca beijei mais de uma pessoa na mesma noite.", to: 'verdade'},
+    {t: "Eu nunca fui pego(a) no flagra beijando alguém.", to: 'desafio'},
+    {t: "Eu nunca mandei uma foto ousada para alguém.", to: 'verdade'},
+    {t: "Eu nunca fiz um striptease.", to: 'verdade'},
+    {t: "Eu nunca tomei banho de mar pelado(a).", to: 'desafio'},
+    {t: "Eu nunca fui a um motel.", to: 'verdade'},
+    {t: "Eu nunca tive um sonho quente com alguém que eu conheço.", to: 'verdade'},
+    {t: "Eu nunca me arrependi de um beijo.", to: 'desafio'},
+    {t: "Eu nunca fiquei com alguém só por causa do cheiro.", to: 'verdade'},
+    {t: "Eu nunca passei a noite inteira conversando com alguém.", to: 'verdade'},
+    {t: "Eu nunca beijei alguém em um lugar proibido.", to: 'desafio'},
+    {t: "Eu nunca dormi na casa de alguém que tinha acabado de conhecer.", to: 'verdade'},
+    {t: "Eu nunca usei uma roupa só para chamar a atenção de alguém.", to: 'verdade'},
+    {t: "Eu nunca perdi o foco no trabalho ou na aula pensando em alguém.", to: 'desafio'},
+    {t: "Eu nunca fingi estar dormindo para evitar uma situação.", to: 'verdade'},
+    {t: "Eu nunca disse \"eu te amo\" sem sentir.", to: 'verdade'},
+    {t: "Eu nunca fiquei com alguém só para me sentir desejado(a).", to: 'desafio'},
+    {t: "Eu nunca beijei alguém na chuva.", to: 'verdade'},
+    {t: "Eu nunca roubei um beijo.", to: 'verdade'},
+    {t: "Eu nunca tomei a iniciativa do primeiro beijo.", to: 'desafio'},
+    {t: "Eu nunca tomei banho de chuva.", to: 'verdade'},
+    {t: "Eu nunca andei de bicicleta à noite.", to: 'verdade'},
+    {t: "Eu nunca fui pescar.", to: 'desafio'},
+    {t: "Eu nunca fiz uma viagem sozinho(a).", to: 'verdade'},
+    {t: "Eu nunca cozinhei para impressionar alguém.", to: 'verdade'},
+    {t: "Eu nunca esqueci a senha do celular.", to: 'desafio'},
+    {t: "Eu nunca me atrasei mais de uma hora para um compromisso.", to: 'verdade'},
+    {t: "Eu nunca fiz uma dancinha para redes sociais.", to: 'verdade'},
+    {t: "Eu nunca puxei assunto com um estranho em uma fila.", to: 'desafio'},
+    {t: "Eu nunca comi sozinho(a) em um restaurante.", to: 'verdade'},
+    {t: "Eu nunca vi um filme de terror e dormi com a luz acesa.", to: 'verdade'},
+    {t: "Eu nunca corri de um cachorro.", to: 'desafio'},
+    {t: "Eu nunca fui a um parque de diversões.", to: 'verdade'},
+    {t: "Eu nunca perdi uma aposta e paguei uma prenda.", to: 'verdade'},
+    {t: "Eu nunca fiz uma pegadinha com alguém.", to: 'desafio'},
+    {t: "Eu nunca dormi até depois das duas da tarde.", to: 'verdade'},
+    {t: "Eu nunca passei um dia inteiro sem olhar o celular.", to: 'verdade'},
+    {t: "Eu nunca briguei por causa de um jogo de tabuleiro.", to: 'desafio'},
+    {t: "Eu nunca cantei em um karaokê.", to: 'verdade'}
+  ],
+  pesado: [
+    {t: "Me beije bem devagar e pare quando eu pedir.", for: 'geral'},
+    {t: "Beije a minha barriga por 30 segundos.", for: 'geral'},
+    {t: "Passe os lábios na minha orelha, sem usar as mãos, por 20 segundos.", for: 'geral'},
+    {t: "Tire a minha camisa ou blusa, e eu tiro a sua.", for: 'geral'},
+    {t: "Fique em silêncio e me deixe beijar o seu pescoço por 1 minuto.", for: 'geral'},
+    {t: "Sente no meu colo e me beije por 1 minuto.", for: 'geral'},
+    {t: "Me diga em voz baixa a coisa mais ousada que você já pensou sobre mim.", for: 'geral'},
+    {t: "Passe um cubo de gelo pelos meus lábios e depois me beije.", for: 'geral'},
+    {t: "Beije o meu corpo em três lugares que você escolher, e eu adivinho onde.", for: 'geral'},
+    {t: "Vende os meus olhos e me beije em cinco lugares diferentes.", for: 'geral'},
+    {t: "Faça uma massagem de 3 minutos em mim, com óleo ou creme, onde eu escolher.", for: 'geral'},
+    {t: "Me beije do pescoço até a cintura, bem devagar.", for: 'geral'},
+    {t: "Eu escolho uma peça da sua roupa para você tirar.", for: 'geral'},
+    {t: "Fique só com a roupa de baixo por 1 minuto, enquanto eu te olho.", for: 'geral'},
+    {t: "Morda de leve a minha orelha enquanto sussurra o meu nome.", for: 'geral'},
+    {t: "Me abrace por trás e beije o meu pescoço por 1 minuto.", for: 'geral'},
+    {t: "Dance para mim e tire uma peça de roupa no final.", for: 'geral'},
+    {t: "Passe a ponta dos dedos nas minhas costas por 1 minuto, bem leve.", for: 'geral'},
+    {t: "Me beije no lugar do meu corpo que você mais quer beijar agora.", for: 'geral'},
+    {t: "Eu beijo você onde eu quiser por 1 minuto, e você não pode se mexer.", for: 'geral'},
+    {t: "Passe os dedos nos meus lábios e depois me beije, bem devagar.", for: 'geral'},
+    {t: "Me diga o que você faria comigo se a gente tivesse a noite toda.", for: 'geral'},
+    {t: "Deite e feche os olhos enquanto eu te beijo em um lugar surpresa.", for: 'geral'},
+    {t: "Faça uma massagem de 2 minutos nas minhas pernas, subindo devagar.", for: 'geral'},
+    {t: "Sopre de leve o meu pescoço e me diga o que sentiu.", for: 'geral'},
+    {t: "Me beije com vontade por 1 minuto, sem usar as mãos.", for: 'geral'},
+    {t: "Escolha uma peça da minha roupa para tirar com a boca.", for: 'geral'},
+    {t: "Me conte uma fantasia sua que você tem vergonha de contar.", for: 'geral'},
+    {t: "Tire a camisa e deixe eu passar a mão em você por 30 segundos.", for: 'ele'},
+    {t: "Me levante no colo por 10 segundos e me dê um beijo.", for: 'ele'},
+    {t: "Me encoste na parede, com cuidado, e me beije por 20 segundos.", for: 'ele'},
+    {t: "Me mostre o seu ponto preferido para ser beijado.", for: 'ele'},
+    {t: "Faça tudo o que eu pedir por 1 minuto, sem questionar, desde que seja beijo ou carinho.", for: 'ele'},
+    {t: "Me beije atrás da orelha e sussurre uma coisa que te excita.", for: 'ele'},
+    {t: "Tire a sua blusa e me deixe olhar por 20 segundos.", for: 'ela'},
+    {t: "Sente de frente para mim e me beije do jeito que você quiser por 1 minuto.", for: 'ela'},
+    {t: "Me mostre o seu ponto preferido para ser beijada.", for: 'ela'},
+    {t: "Deixe eu soltar o seu cabelo e beijar o seu pescoço por 30 segundos.", for: 'ela'},
+    {t: "Escolha um lugar do seu corpo para passar perfume, e eu vou até lá com um beijo.", for: 'ela'},
+    {t: "Me beije do pescoço até a orelha e sussurre algo provocante.", for: 'ela'}
+  ]
+};
 removeOld14();
-const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141);
+const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141) + addSeeds('1.4.4', SEED_144);
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
