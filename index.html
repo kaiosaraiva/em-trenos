@@ -430,10 +430,9 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
     <section class="screen" id="intim">
       <div id="itStart">
         <h2 class="title">Teste de intimidade</h2>
-        <p class="sub">Frases sobre o que vocês já viveram juntos. Respondam em dupla, uma resposta só: <b>Já fizemos</b> ou <b>Ainda não</b>. No fim, o termômetro mostra a temperatura de vocês.</p>
+        <p class="sub">Frases sobre o que vocês já viveram juntos. Respondam em dupla, uma resposta só: <b>Já fizemos</b> ou <b>Ainda não</b>. São 25 frases, e no fim o termômetro mostra a temperatura de vocês.</p>
         <div class="stack">
-          <button class="opt" id="itQuick"><b>Rápido</b><span>10 frases</span></button>
-          <button class="opt" id="itFull"><b>Completo</b><span>15 frases</span></button>
+          <button class="btn primary big" id="itGo">Começar o teste</button>
           <button class="btn ghost" id="itEdit">Editar as frases</button>
         </div>
       </div>
@@ -517,7 +516,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -952,9 +951,25 @@ function addIntimSeeds(){
   for (const lv of [1, 2, 3, 4, 5]) SEED_INTIM[lv].forEach(t => { if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); S.intim.push({id: uid(), t, lv}); } });
   S.seeded.intim15 = true;
 }
+/* Mais 40 frases do teste de intimidade (1.5.1): 8 por nível. Entram uma única vez. */
+const SEED_INTIM2 = {
+  1: ["Já mandamos memes ou vídeos engraçados um para o outro.", "Já nos arrumamos com cuidado só para encontrar o outro.", "Já ouvimos uma música e lembramos um do outro.", "Já ficamos horas em uma chamada de vídeo.", "Já tomamos uma cerveja ou um suco juntos.", "Já tiramos fotos engraçadas juntos.", "Já conversamos sobre os nossos gostos de música e de filmes.", "Já andamos de mãos dadas na rua."],
+  2: ["Já nos beijamos em público.", "Já contamos um para o outro algo que ninguém mais sabe.", "Já ficamos abraçados por muito tempo, sem dizer nada.", "Já passamos uma tarde inteira deitados, só conversando.", "Já fizemos um piquenique ou um lanche juntos.", "Já fomos juntos a um show ou a uma festa.", "Já acordamos com mensagem um do outro.", "Já nos vimos com roupa de ficar em casa."],
+  3: ["Já dormimos de conchinha.", "Já passamos o dia inteiro de pijama juntos.", "Já fizemos massagem nos pés um do outro.", "Já tomamos café na cama juntos.", "Já nos beijamos até esquecer da hora.", "Já dividimos o mesmo cobertor em uma noite fria.", "Já contamos como foram os nossos antigos relacionamentos.", "Já ajudamos a arrumar a casa um do outro."],
+  4: ["Já passamos uma noite inteira nos beijando e nos acariciando.", "Já tomamos banho de banheira juntos.", "Já conversamos sobre o que nos agrada e o que não nos agrada na intimidade.", "Já dormimos sem roupa, abraçados.", "Já ficamos acordados até o amanhecer, só nós dois.", "Já tomamos banho juntos e ficamos conversando.", "Já nos mostramos um para o outro nos momentos mais vulneráveis.", "Já demos um presente muito pessoal um para o outro."],
+  5: ["Já dividimos o mesmo quarto por mais de uma semana.", "Já falamos sobre onde queremos estar daqui a dez anos.", "Já nos apresentamos como casal para outras pessoas.", "Já guardamos a chave da casa um do outro.", "Já fomos juntos a uma consulta ou a um exame médico.", "Já tivemos uma conversa séria sobre o que cada um quer da vida.", "Já passamos por uma fase ruim juntos e continuamos juntos.", "Já planejamos um futuro em que o outro está presente."]
+};
+function addIntimSeeds2(){
+  if (S.seeded.intim151) return;
+  if (!Array.isArray(S.intim)) S.intim = [];
+  const seen = new Set(S.intim.map(x => x.t.toLowerCase()));
+  for (const lv of [1, 2, 3, 4, 5]) SEED_INTIM2[lv].forEach(t => { if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); S.intim.push({id: uid(), t, lv}); } });
+  S.seeded.intim151 = true;
+}
 removeOld14();
 const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141) + addSeeds('1.4.4', SEED_144);
 addIntimSeeds();
+addIntimSeeds2();
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
@@ -1540,6 +1555,7 @@ const IT_BANDS = [
   {n: 'Pegando fogo', c: '#d6383f', m: 'Intimidade lá no topo. Vocês já são de casa um do outro.'}];
 const itBand = pct => IT_BANDS[Math.min(4, Math.floor(Math.round(pct) / 20))];
 const itColor = pct => itBand(pct).c;
+const IT_SIZE = 25;   // 5 frases de cada nível
 const IT = {set: [], i: 0, ans: [], recent: new Set()};
 function itSection(name){ ['itStart', 'itPlay', 'itRes'].forEach(id => $(id).hidden = id !== name); }
 function itShowStart(){ itSection('itStart'); }
@@ -1600,14 +1616,13 @@ function itResult(){
       h('p', {class: 'note'}, `${IT.set.length - skipped} respondidas` + (skipped ? ` · ${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}` : '')));
   }
   box.append(h('div', {class: 'stack'},
-    h('button', {class: 'btn primary big', onclick: () => itBegin(IT.set.length)}, 'Refazer com outras frases'),
-    h('button', {class: 'btn ghost', onclick: () => itShowStart()}, 'Mudar o tamanho do teste'),
+    h('button', {class: 'btn primary big', onclick: () => itBegin(IT_SIZE)}, 'Refazer com outras frases'),
+    h('button', {class: 'btn ghost', onclick: () => itShowStart()}, 'Editar as frases ou recomeçar'),
     h('button', {class: 'btn ghost', onclick: () => go('home')}, 'Voltar ao início')));
   itSection('itRes');
   window.scrollTo(0, 0);
 }
-$('itQuick').onclick = () => itBegin(10);
-$('itFull').onclick = () => itBegin(15);
+$('itGo').onclick = () => itBegin(IT_SIZE);
 $('itEdit').onclick = () => go('itcfg');
 $('itYes').onclick = () => itAnswer('yes');
 $('itNo').onclick = () => itAnswer('no');
@@ -1645,8 +1660,8 @@ function updateIntimNote(){
   const n = parseIntimLines().length;
   $('itAddBtn').disabled = n === 0;
   $('itAddBtn').textContent = n ? `Adicionar ${n} ${n === 1 ? 'frase' : 'frases'} no nível ${itNewLv}` : 'Adicionar frases';
-  const low = [1, 2, 3, 4, 5].filter(lv => S.intim.filter(x => x.lv === lv).length < 3);
-  $('itAddNote').textContent = (low.length ? `Atenção: o teste Completo precisa de pelo menos 3 frases em cada nível. Faltam no nível ${low.join(', ')}. ` : '') + 'Frases repetidas são ignoradas.';
+  const low = [1, 2, 3, 4, 5].filter(lv => S.intim.filter(x => x.lv === lv).length < 5);
+  $('itAddNote').textContent = (low.length ? `Atenção: o teste precisa de pelo menos 5 frases em cada nível. Faltam no nível ${low.join(', ')}. ` : '') + 'Frases repetidas são ignoradas.';
 }
 $('itAddBox').addEventListener('input', updateIntimNote);
 $('itAddBtn').onclick = () => {
