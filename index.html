@@ -291,6 +291,26 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 @media (min-width:600px) and (max-width:899px){ .app.wide{max-width:820px} }
 @media (min-width:600px) and (orientation:portrait){ .board-svg{max-width:min(740px,54dvh);margin:4px auto 8px} .app.wide .turn .nm{font-size:2.1rem} .app.wide .turn{padding:6px 14px 8px;margin-bottom:6px} .dmoves{grid-template-columns:1fr 1fr} .dpanel{gap:10px;margin:4px 0 8px} }
 @media (min-width:900px){ .app.wide .board-svg{max-width:min(100%,calc(100dvh - 190px))} }
+/* teste de intimidade */
+.itprog{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.itrow{display:flex;gap:18px;align-items:center;justify-content:center;margin:8px 0 18px}
+.thermo{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
+.tube{position:relative;width:34px;height:250px;border-radius:17px 17px 6px 6px;background:rgba(255,255,255,.1);border:2px solid var(--line);overflow:hidden}
+.tube i{position:absolute;left:0;width:10px;height:2px;background:var(--line)}
+.tfill{position:absolute;left:0;right:0;bottom:0;height:50%;transition:height .6s ease,background .6s ease}
+.bulb{width:58px;height:58px;border-radius:50%;margin-top:-14px;border:2px solid var(--line);transition:background .6s ease}
+.itcard{flex:1;min-width:0;max-width:420px;background:var(--card);color:var(--card-fg);border-radius:20px;padding:34px 22px;font-family:Georgia,serif;font-size:1.45rem;line-height:1.35;text-align:center;box-shadow:var(--shadow);min-height:190px;display:grid;place-items:center}
+.itbtns{display:flex;flex-direction:column;align-items:center;gap:10px}
+.itbtns .big{min-width:240px}
+.itbtns .row{display:flex;gap:10px;justify-content:center}
+#itRes{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:8px}
+#itRes[hidden],#itStart[hidden],#itPlay[hidden]{display:none}
+.itpct{font-family:Georgia,serif;font-size:4.4rem;font-weight:700;line-height:1}
+.itband{font-family:Georgia,serif;font-size:2rem;font-weight:700}
+.itscale{display:flex;width:100%;max-width:460px;border-radius:12px;overflow:hidden;font-size:.74rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.itscale span{flex:1;padding:8px 2px}
+.itmsg{max-width:420px;font-size:1.05rem;margin:4px 0}
+@media (min-width:600px){ .tube{height:320px;width:40px} .bulb{width:70px;height:70px} .itcard{font-size:1.9rem;padding:46px 30px;min-height:240px;max-width:520px} .itpct{font-size:5.4rem} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -323,6 +343,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
         <p class="sub">Cartas, roleta e a vez de cada um.</p>
         <button class="btn primary big" id="startBtn">Iniciar</button>
         <button class="btn ghost" id="contBtn" hidden>Continuar partida</button>
+        <button class="btn ghost" id="homeIntim">Teste de intimidade</button>
         <button class="btn ghost" id="homeCards">Minhas cartas</button>
       </div>
     </section>
@@ -405,6 +426,43 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
       </div>
     </section>
 
+    <!-- TESTE DE INTIMIDADE -->
+    <section class="screen" id="intim">
+      <div id="itStart">
+        <h2 class="title">Teste de intimidade</h2>
+        <p class="sub">Frases sobre o que vocês já viveram juntos. Respondam em dupla, uma resposta só: <b>Já fizemos</b> ou <b>Ainda não</b>. No fim, o termômetro mostra a temperatura de vocês.</p>
+        <div class="stack">
+          <button class="opt" id="itQuick"><b>Rápido</b><span>10 frases</span></button>
+          <button class="opt" id="itFull"><b>Completo</b><span>15 frases</span></button>
+          <button class="btn ghost" id="itEdit">Editar as frases</button>
+        </div>
+      </div>
+      <div id="itPlay" hidden>
+        <div class="itprog" id="itProg"></div>
+        <div class="itrow">
+          <div class="thermo"><div class="tube"><div class="tfill" id="tFill"></div><i style="bottom:20%"></i><i style="bottom:40%"></i><i style="bottom:60%"></i><i style="bottom:80%"></i></div><div class="bulb" id="tBulb"></div></div>
+          <div class="itcard" id="itCard"></div>
+        </div>
+        <div class="itbtns">
+          <button class="btn primary big" id="itYes">Já fizemos</button>
+          <button class="btn ghost big" id="itNo">Ainda não</button>
+          <div class="row"><button class="btn ghost sm" id="itSkip">Pular</button><button class="btn ghost sm" id="itUndo">Voltar uma</button></div>
+        </div>
+      </div>
+      <div id="itRes" hidden></div>
+    </section>
+
+    <!-- FRASES DO TESTE -->
+    <section class="screen" id="itcfg">
+      <h2 class="title">Frases do teste</h2>
+      <div class="tabs" id="itTabs"></div>
+      <ul class="list" id="itList"></ul>
+      <textarea class="addbox" id="itAddBox" placeholder="Escreva as frases novas, como o casal falaria: &quot;Já cozinhamos juntos&quot;. Cada Enter é uma frase."></textarea>
+      <div class="destbox"><p>Nível de intimidade das frases novas</p><div class="seg" id="itLvSeg"></div></div>
+      <p class="note" id="itAddNote"></p>
+      <button class="btn primary" id="itAddBtn" disabled>Adicionar frases</button>
+    </section>
+
     <!-- CARTAS -->
     <section class="screen" id="cards">
       <h2 class="title">Minhas cartas</h2>
@@ -425,6 +483,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <div class="shade" id="menuShade" hidden></div>
 <div class="menu" id="menu" hidden>
+  <button data-act="intim">Teste de intimidade</button>
   <button data-act="cards">Minhas cartas</button>
   <div class="menu-row"><span>Tema</span>
     <div class="seg" id="themeSeg">
@@ -458,7 +517,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.4.4';
+const APP_VERSION = '1.5.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -620,6 +679,8 @@ function normalize(r){
     if (!Array.isArray(r.remaining[c.k])) r.remaining[c.k] = shuffle(r.cards[c.k].map(x => x.id));
   }
   if (!r.pesadoNR){ r.remaining.pesado = shuffle(r.cards.pesado.map(x => x.id)); r.pesadoNR = true; }   // 1.4: quentes passam a não repetir
+  r.intim = (Array.isArray(r.intim) ? r.intim : []).filter(x => x && typeof x.t === 'string' && x.t.trim())
+    .map(x => ({id: typeof x.id === 'string' ? x.id : uid(), t: x.t.trim().slice(0, 600), lv: Math.max(1, Math.min(5, Math.round(+x.lv) || 3))}));
   delete r.names;   // os nomes nunca ficam gravados
   if (!['dark', 'light', 'auto'].includes(r.theme)) r.theme = 'dark';
   if (!r.seeded || typeof r.seeded !== 'object') r.seeded = {};
@@ -876,8 +937,24 @@ const SEED_144 = {
     {t: "Me beije do pescoço até a orelha e sussurre algo provocante.", for: 'ela'}
   ]
 };
+/* Teste de intimidade: 80 frases, 16 por nível. Entram uma única vez. */
+const SEED_INTIM = {
+  1: ["Já trocamos mensagens todos os dias.", "Já nos falamos por chamada de vídeo.", "Já saímos só nós dois.", "Já tomamos um café ou um sorvete juntos.", "Já dividimos a mesma comida no mesmo prato.", "Já rimos até chorar juntos.", "Já dividimos os fones de ouvido para ouvir música.", "Já tiramos uma foto juntos.", "Já nos abraçamos.", "Já demos as mãos.", "Já vimos um filme juntos.", "Já conversamos até de madrugada.", "Já passamos um dia inteiro juntos.", "Já mandamos áudios longos um para o outro.", "Já fomos a um restaurante juntos.", "Já fizemos uma caminhada juntos."],
+  2: ["Já nos beijamos.", "Já cochilamos abraçados no sofá.", "Já cozinhamos juntos.", "Já fomos à casa um do outro.", "Já contamos um segredo um ao outro.", "Já conhecemos amigos um do outro.", "Já usamos uma roupa um do outro.", "Já fizemos uma viagem curta juntos.", "Já passamos um fim de semana inteiro juntos.", "Já dançamos juntos, bem pertinho.", "Já nos vimos de pijama.", "Já nos vimos sem maquiagem ou recém-acordados.", "Já combinamos um apelido só nosso.", "Já ficamos em silêncio juntos, sem constrangimento.", "Já deixamos algo nosso na casa um do outro.", "Já fizemos cafuné ou carinho no cabelo um do outro."],
+  3: ["Já dormimos na mesma cama.", "Já tomamos café da manhã juntos, um na casa do outro.", "Já conhecemos a família um do outro.", "Já nos vimos doentes.", "Já choramos na frente um do outro.", "Já fizemos massagem um no outro.", "Já nos vimos só de toalha ou de roupa íntima.", "Já passamos uma noite inteira abraçados.", "Já ficamos mais de um dia seguido na casa um do outro.", "Já cuidamos um do outro quando um estava mal.", "Já dividimos a mesma escova de dentes, em uma emergência.", "Já falamos sobre planos para o futuro.", "Já nos beijamos por muito tempo, sem pressa.", "Já passamos uma data especial juntos.", "Já tiramos um cochilo juntos.", "Já fomos à piscina ou ao mar juntos, de roupa de banho."],
+  4: ["Já nos vimos pelados.", "Já tomamos banho juntos.", "Já dormimos sem roupa, um ao lado do outro.", "Já conversamos sobre os desejos e os limites de cada um.", "Já ficamos três dias seguidos juntos.", "Já viajamos juntos por mais de uma noite.", "Já cuidamos da aparência um do outro, como cabelo, barba ou unhas.", "Já fizemos uma massagem com óleo ou creme um no outro.", "Já contamos um para o outro um medo que ninguém mais sabe.", "Já mostramos fotos antigas e conversamos sobre o passado de cada um.", "Já discutimos e fizemos as pazes.", "Já passamos uma noite inteira só de carinho e conversa.", "Já usamos o banheiro com o outro por perto, sem constrangimento.", "Já tivemos uma noite de intimidade completa.", "Já fizemos uma surpresa romântica um para o outro.", "Já acordamos juntos, na mesma cama, e ficamos mais um tempo ali."],
+  5: ["Já passamos uma semana inteira juntos.", "Já falamos \"eu te amo\".", "Já acordamos juntos muitas manhãs seguidas.", "Já dividimos uma conta sem nos preocupar em quem pagava.", "Já falamos sobre morar juntos.", "Já falamos sobre casar ou ficar juntos para sempre.", "Já fomos a um casamento ou a uma festa de família como casal.", "Já escolhemos algo para a casa juntos.", "Já cuidamos de um bicho de estimação juntos.", "Já passamos uma virada de ano ou um aniversário juntos.", "Já moramos juntos, nem que fosse por alguns dias.", "Já fizemos planos para uma viagem longa.", "Já nos aproximamos ainda mais depois de uma briga séria.", "Já cuidamos um do outro em uma fase difícil de verdade.", "Já conversamos sobre ter filhos.", "Já fizemos uma promessa um ao outro e cumprimos."]
+};
+function addIntimSeeds(){
+  if (S.seeded.intim15) return;
+  if (!Array.isArray(S.intim)) S.intim = [];
+  const seen = new Set(S.intim.map(x => x.t.toLowerCase()));
+  for (const lv of [1, 2, 3, 4, 5]) SEED_INTIM[lv].forEach(t => { if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); S.intim.push({id: uid(), t, lv}); } });
+  S.seeded.intim15 = true;
+}
 removeOld14();
 const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141) + addSeeds('1.4.4', SEED_144);
+addIntimSeeds();
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
@@ -932,7 +1009,7 @@ async function keepAwake(on){
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && curScreen === 'game') keepAwake(true); });
 
 /* ---------- navegação ---------- */
-const TITLES = {home: '', names: '', mode: '', game: 'Em Trenós', cards: ''};
+const TITLES = {home: '', names: '', mode: '', game: 'Em Trenós', cards: '', intim: '', itcfg: ''};
 let curScreen = 'home';
 function go(name, push = true){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name));
@@ -943,6 +1020,8 @@ function go(name, push = true){
   if (name === 'names'){ $('n0').value = ''; $('n1').value = ''; updAsk(); }   // nomes sempre começam vazios
   if (name === 'home'){ $('contBtn').hidden = !gameValid(); checkBackup(); }
   if (name === 'cards') renderCards();
+  if (name === 'intim') itShowStart();
+  if (name === 'itcfg') renderIntimCfg();
   if (name === 'game') renderCounters();
   keepAwake(name === 'game');
   if (name !== 'game') stopTimer();
@@ -969,6 +1048,7 @@ $('menu').addEventListener('click', e => {
   if (act === 'vib'){ S.vibrate = !S.vibrate; save(); refreshMenu(); if (S.vibrate) buzz(); return; }
   openMenu(false);
   if (act === 'cards') go('cards');
+  if (act === 'intim') go('intim');
   if (act === 'hide') showCalc();
   if (act === 'end') endGame();
   if (act === 'export') exportBackup();
@@ -1450,6 +1530,148 @@ function editCard(c){
   setTimeout(() => ta.focus(), 50);
 }
 
+/* ---------- teste de intimidade ---------- */
+const IT_LV = ['Leve', 'Próximos', 'Íntimos', 'Muito íntimos', 'Máxima'];
+const IT_BANDS = [
+  {n: 'Gelo', c: '#4aa3e0', m: 'A intimidade de vocês ainda está começando. Tem muita coisa boa para viver pela frente.'},
+  {n: 'Frio', c: '#4fb9c9', m: 'Dá para sentir a curiosidade no ar. Com calma, isso esquenta.'},
+  {n: 'Morno', c: '#e3b341', m: 'Já tem um aconchego bom aí. Dá para ir um pouco mais fundo.'},
+  {n: 'Quente', c: '#e8833a', m: 'Intimidade de quem já se conhece de verdade. Está esquentando!'},
+  {n: 'Pegando fogo', c: '#d6383f', m: 'Intimidade lá no topo. Vocês já são de casa um do outro.'}];
+const itBand = pct => IT_BANDS[Math.min(4, Math.floor(Math.round(pct) / 20))];
+const itColor = pct => itBand(pct).c;
+const IT = {set: [], i: 0, ans: [], recent: new Set()};
+function itSection(name){ ['itStart', 'itPlay', 'itRes'].forEach(id => $(id).hidden = id !== name); }
+function itShowStart(){ itSection('itStart'); }
+function itPick(n){
+  const per = Math.floor(n / 5), picked = [], leftovers = [];
+  for (const lv of [1, 2, 3, 4, 5]){
+    let pool = shuffle(S.intim.filter(x => x.lv === lv));
+    const fresh = pool.filter(x => !IT.recent.has(x.id)), old = pool.filter(x => IT.recent.has(x.id));
+    pool = fresh.concat(old);
+    picked.push(...pool.slice(0, per)); leftovers.push(...pool.slice(per));
+  }
+  const need = n - picked.length;
+  if (need > 0) picked.push(...shuffle(leftovers).slice(0, need));
+  return shuffle(picked);
+}
+function itBegin(n){
+  if (S.intim.length < 5){ toast('Poucas frases. Adicione mais em "Editar as frases".'); return; }
+  IT.set = itPick(n); IT.i = 0; IT.ans = [];
+  IT.set.forEach(x => IT.recent.add(x.id));
+  if (IT.recent.size > S.intim.length * 0.7) IT.recent.clear();
+  itSection('itPlay'); itRender();
+  window.scrollTo(0, 0);
+}
+function itLive(){
+  let yes = 0, no = 0, rem = 0;
+  IT.set.forEach((x, j) => {
+    if (j < IT.i){ const a = IT.ans[j]; if (a === 'yes') yes += x.lv; else if (a === 'no') no += x.lv; }
+    else rem += x.lv;
+  });
+  const tot = yes + no + rem;
+  return tot ? (yes + 0.5 * rem) / tot * 100 : 50;
+}
+function itRender(){
+  const x = IT.set[IT.i];
+  $('itProg').textContent = `${IT.i + 1} de ${IT.set.length}`;
+  $('itCard').textContent = x.t.replace(/[.?!]+$/, '') + '?';
+  const p = itLive(); $('tFill').style.height = p + '%'; $('tFill').style.background = itColor(p); $('tBulb').style.background = itColor(p);
+  $('itUndo').disabled = IT.i === 0;
+}
+function itAnswer(a){
+  IT.ans[IT.i] = a; IT.i++;
+  if (IT.i >= IT.set.length) itResult(); else itRender();
+}
+function itResult(){
+  let yes = 0, no = 0, skipped = 0;
+  IT.set.forEach((x, j) => { const a = IT.ans[j]; if (a === 'yes') yes += x.lv; else if (a === 'no') no += x.lv; else skipped++; });
+  const box = $('itRes'); box.innerHTML = '';
+  if (yes + no === 0){
+    box.append(h('h2', {class: 'title'}, 'Sem resultado'), h('p', {class: 'sub'}, 'Todas as frases foram puladas, então não deu para medir a temperatura.'));
+  } else {
+    const pct = Math.round(yes / (yes + no) * 100), b = itBand(pct);
+    const scale = h('div', {class: 'itscale'}, IT_BANDS.map((bd, k) => h('span', {style: `background:${bd.c};${bd === b ? '' : 'opacity:.35'}`}, bd.n)));
+    box.append(
+      h('div', {class: 'itpct', style: `color:${b.c}`}, pct + '%'),
+      h('div', {class: 'itband', style: `color:${b.c}`}, b.n),
+      scale,
+      h('p', {class: 'itmsg'}, b.m),
+      h('p', {class: 'note'}, `${IT.set.length - skipped} respondidas` + (skipped ? ` · ${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}` : '')));
+  }
+  box.append(h('div', {class: 'stack'},
+    h('button', {class: 'btn primary big', onclick: () => itBegin(IT.set.length)}, 'Refazer com outras frases'),
+    h('button', {class: 'btn ghost', onclick: () => itShowStart()}, 'Mudar o tamanho do teste'),
+    h('button', {class: 'btn ghost', onclick: () => go('home')}, 'Voltar ao início')));
+  itSection('itRes');
+  window.scrollTo(0, 0);
+}
+$('itQuick').onclick = () => itBegin(10);
+$('itFull').onclick = () => itBegin(15);
+$('itEdit').onclick = () => go('itcfg');
+$('itYes').onclick = () => itAnswer('yes');
+$('itNo').onclick = () => itAnswer('no');
+$('itSkip').onclick = () => itAnswer('skip');
+$('itUndo').onclick = () => { if (IT.i > 0){ IT.i--; IT.ans.length = IT.i; itRender(); } };
+$('homeIntim').onclick = () => go('intim');
+
+let itTab = 0, itNewLv = 3;
+function renderIntimCfg(){
+  const tabs = $('itTabs'); tabs.innerHTML = '';
+  tabs.append(h('button', {class: 'tab' + (itTab === 0 ? ' on' : ''), onclick: () => { itTab = 0; renderIntimCfg(); }}, `Todas (${S.intim.length})`));
+  for (let lv = 1; lv <= 5; lv++){
+    const n = S.intim.filter(x => x.lv === lv).length;
+    tabs.append(h('button', {class: 'tab' + (itTab === lv ? ' on' : ''), onclick: () => { itTab = lv; itNewLv = lv; renderIntimCfg(); }}, `Nível ${lv} (${n})`));
+  }
+  const seg = $('itLvSeg'); seg.innerHTML = '';
+  for (let lv = 1; lv <= 5; lv++) seg.append(h('button', {class: itNewLv === lv ? 'on' : '', onclick: () => { itNewLv = lv; renderIntimCfg(); }}, String(lv)));
+  const ul = $('itList'); ul.innerHTML = '';
+  const list = S.intim.filter(x => itTab === 0 || x.lv === itTab).sort((a, b) => a.lv - b.lv);
+  if (!list.length) ul.append(h('li', {class: 'empty', style: 'display:block'}, 'Nenhuma frase nesse nível.'));
+  list.forEach(x => ul.append(h('li', {}, [
+    h('button', {class: 'txt', onclick: () => editIntim(x)}, x.t),
+    h('button', {class: 'tag', 'aria-label': 'Trocar nível', onclick: () => { x.lv = x.lv % 5 + 1; changed(); renderIntimCfg(); }}, 'Nível ' + x.lv),
+    h('button', {class: 'del', 'aria-label': 'Apagar', onclick: () => askDelIntim(x)}, '✕')])));
+  updateIntimNote();
+}
+function parseIntimLines(){
+  const seen = new Set(S.intim.map(x => x.t.toLowerCase())), out = [];
+  $('itAddBox').value.split('\n').map(s => s.trim()).filter(Boolean).forEach(t => {
+    t = t.slice(0, 600); if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); out.push(t); }
+  });
+  return out;
+}
+function updateIntimNote(){
+  const n = parseIntimLines().length;
+  $('itAddBtn').disabled = n === 0;
+  $('itAddBtn').textContent = n ? `Adicionar ${n} ${n === 1 ? 'frase' : 'frases'} no nível ${itNewLv}` : 'Adicionar frases';
+  const low = [1, 2, 3, 4, 5].filter(lv => S.intim.filter(x => x.lv === lv).length < 3);
+  $('itAddNote').textContent = (low.length ? `Atenção: o teste Completo precisa de pelo menos 3 frases em cada nível. Faltam no nível ${low.join(', ')}. ` : '') + 'Frases repetidas são ignoradas.';
+}
+$('itAddBox').addEventListener('input', updateIntimNote);
+$('itAddBtn').onclick = () => {
+  const lines = parseIntimLines(); if (!lines.length) return;
+  lines.forEach(t => S.intim.push({id: uid(), t, lv: itNewLv}));
+  changed(lines.length); $('itAddBox').value = ''; renderIntimCfg();
+  toast(`${lines.length} ${lines.length === 1 ? 'frase adicionada' : 'frases adicionadas'}!`);
+};
+function askDelIntim(x){
+  modal({title: 'Apagar frase?', text: x.t, buttons: [{label: 'Cancelar'}, {label: 'Apagar', primary: true, onClick: () => {
+    S.intim = S.intim.filter(y => y.id !== x.id); changed(); renderIntimCfg(); }}]});
+}
+function editIntim(x){
+  const ta = h('textarea', {}); ta.value = x.t;
+  let lv = x.lv;
+  const seg = h('div', {class: 'seg'});
+  const paint = () => { seg.innerHTML = ''; for (let k = 1; k <= 5; k++) seg.append(h('button', {class: k === lv ? 'on' : '', onclick: () => { lv = k; paint(); }}, String(k))); };
+  paint();
+  modal({title: 'Editar frase', node: h('div', {}, ta, h('p', {class: 'note'}, 'Nível de intimidade (1 leve, 5 máximo)'), seg), buttons: [{label: 'Cancelar'}, {label: 'Salvar', primary: true, onClick: () => {
+    const v = ta.value.trim().slice(0, 600);
+    if (!v){ toast('A frase não pode ficar vazia.'); return false; }
+    x.t = v; x.lv = lv; changed(); renderIntimCfg(); }}]});
+  setTimeout(() => ta.focus(), 50);
+}
+
 /* ---------- backup ---------- */
 function exportBackup(){
   const cards = {};
@@ -1459,7 +1681,7 @@ function exportBackup(){
     if (c.k === 'desafio') return {t: x.t, sec: x.sec, sa: x.sa};
     return x.t;
   }));
-  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), theme: S.theme, cards};   // sem nomes
+  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), theme: S.theme, cards, intimidade: S.intim.map(x => ({t: x.t, lv: x.lv}))};   // sem nomes
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const a = h('a', {href: URL.createObjectURL(blob), download: `em-trenos-backup-${new Date().toISOString().slice(0, 10)}.json`});
   document.body.append(a); a.click(); a.remove();
@@ -1484,9 +1706,13 @@ $('fileIn').addEventListener('change', async e => {
         .map(x => ({t: x.t.trim().slice(0, 600), to: x.to, for: x.for, sec: x.sec, sa: x.sa}));
       total += incoming[c.k].length;
     });
+    if (Array.isArray(obj.intimidade)){
+      incoming.intim = obj.intimidade.filter(x => x && typeof x.t === 'string' && x.t.trim()).map(x => ({t: x.t.trim().slice(0, 600), lv: Math.max(1, Math.min(5, Math.round(+x.lv) || 3))}));
+      total += incoming.intim.length;
+    }
     if (!total) throw 0;
   }catch(err){ toast('Esse arquivo não parece um backup do Em Trenós.'); return; }
-  const total = CATS.reduce((n, c) => n + incoming[c.k].length, 0);
+  const total = CATS.reduce((n, c) => n + incoming[c.k].length, 0) + (incoming.intim ? incoming.intim.length : 0);
   modal({title: 'Importar backup', text: `O arquivo tem ${total} cartas. Mesclar mantém as suas e adiciona as novas. Substituir apaga as atuais.`, buttons: [
     {label: 'Cancelar'},
     {label: 'Mesclar', primary: true, onClick: () => applyImport(incoming, false)},
@@ -1504,6 +1730,11 @@ function applyImport(inc, replace){
       { const r = S.remaining[c.k]; r.splice(rand(r.length + 1), 0, card.id); }
     });
   });
+  if (inc.intim){
+    if (replace) S.intim = [];
+    const seen = new Set(S.intim.map(x => x.t.toLowerCase()));
+    inc.intim.forEach(x => { if (!seen.has(x.t.toLowerCase())){ seen.add(x.t.toLowerCase()); S.intim.push({id: uid(), t: x.t, lv: x.lv}); } });
+  }
   changed(1); if (curScreen === 'cards') renderCards();
   toast('Backup importado!');
 }
