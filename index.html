@@ -37,7 +37,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ícones (naipes e chama) */
 .ic{display:inline-flex;vertical-align:-.15em;flex:0 0 auto}
-.ic.verdade{color:#4aa874}.ic.eununca{color:#5b8fe0}.ic.desafio{color:#d6538a}.ic.pesado{color:#c8394f}
+.ic.verdade{color:#4aa874}.ic.eununca{color:#e3a83c}.ic.desafio{color:#a98ae8}.ic.pesado{color:#c8394f}
+:root[data-theme="light"] .ic.eununca{color:#b87510}:root[data-theme="light"] .ic.desafio{color:#7a4fd0}
 .chip .ic,.fbtn .ic,.tab.on .ic{color:#fff7ea}
 
 /* barra de cima */
@@ -122,17 +123,17 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .free[hidden]{display:none}
 .fbtn{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;border-radius:18px;border:0;color:#fff7ea;font-family:Georgia,serif;font-size:1.3rem;font-weight:700;box-shadow:var(--shadow);text-align:left}
 .fbtn:active{transform:scale(.98)}
-.fbtn.verdade{background:#2f7d4f}.fbtn.eununca{background:#2c5fa8}.fbtn.desafio{background:#b82a68}
+.fbtn.verdade{background:#2f7d4f}.fbtn.eununca{background:#bf7d12}.fbtn.desafio{background:#7a4fd0}
 .result{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:999px;font-weight:700;letter-spacing:.04em;color:#fff}
-.chip.verdade{background:#2f7d4f}.chip.eununca{background:#2c5fa8}.chip.desafio{background:#b82a68}.chip.pesado{background:#7a0f25}
+.chip.verdade{background:#2f7d4f}.chip.eununca{background:#bf7d12}.chip.desafio{background:#7a4fd0}.chip.pesado{background:#7a0f25}
 .hint{margin:0;color:var(--muted);font-size:.95rem}
 .playcard{position:relative;width:100%;background:var(--card);color:var(--card-fg);border-radius:20px;padding:40px 28px;box-shadow:var(--shadow);font-family:Georgia,serif;font-size:1.3rem;line-height:1.45;text-align:center;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
 .playcard .corner{position:absolute}
 .playcard .corner.tl{top:12px;left:14px}
 .playcard .corner.br{bottom:12px;right:14px;transform:rotate(180deg)}
 .playcard.pesado .corner.br{transform:none}
-.playcard .ic.verdade{color:#2f7d4f}.playcard .ic.eununca{color:#2c5fa8}.playcard .ic.desafio{color:#b82a68}.playcard .ic.pesado{color:#7a0f25}
+.playcard .ic.verdade{color:#2f7d4f}.playcard .ic.eununca{color:#bf7d12}.playcard .ic.desafio{color:#7a4fd0}.playcard .ic.pesado{color:#7a0f25}
 @keyframes pop{from{opacity:0;transform:scale(.9) rotate(-1.5deg)}to{opacity:1;transform:none}}
 .left{margin:0;color:var(--muted);font-size:.85rem}
 
@@ -158,7 +159,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .tag{align-self:center;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;font-size:.76rem;white-space:nowrap;color:var(--muted)}
 .tag.ele{border-color:var(--blue);color:var(--blue)}
 .tag.ela{border-color:var(--pink);color:var(--pink)}
-.tag.desafio{border-color:#b82a68;color:#d6538a}
+.tag.desafio{border-color:#7a4fd0;color:#a98ae8}
 .tag.verdade{border-color:#2f7d4f;color:#4aa874}
 .tag.time{border-color:var(--line);color:var(--fg)}
 .deckline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;color:var(--muted);font-size:.85rem}
@@ -214,7 +215,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 @media (min-width:900px){
   .app.wide{max-width:1180px}
   .app.wide .gamegrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
-  .app.wide #colA{position:sticky;top:8px}
+  .app.wide #colA{position:sticky;top:76px}
 }
 #boardWrap[hidden],#wheel2Box[hidden]{display:none}
 .board-svg{width:100%;max-width:680px;height:auto;display:block;margin:6px auto 12px;border-radius:14px;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
@@ -252,8 +253,13 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .dot.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--accent)}
 .dot[disabled]{opacity:.25;pointer-events:none}
 /* vez do jogador: faixa colorida */
-.turn{border-radius:16px;padding:10px 14px 12px;margin:4px 0 10px;background:var(--bg2);border:2px solid var(--line);color:var(--fg)}
-.turn .nm{display:block;font-size:2.1rem;line-height:1.15}
+.turn{position:sticky;top:0;z-index:20;border-radius:14px;padding:8px 14px 9px;margin:0 0 10px;background:var(--bg);border:2px solid var(--line);color:var(--fg);box-shadow:0 8px 12px -8px rgba(0,0,0,.55)}
+.turn small{display:inline;margin-right:.5em;font-size:.78rem}
+.turn .nm{display:inline;font-size:1.75rem;line-height:1.15}
+html{scroll-padding-top:4.2rem}
+.turn:empty{display:none}
+.summary{width:100%;max-width:420px;margin:8px 0 14px;border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--bg2)}
+.sumrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.sumrow:last-child{border-bottom:0}
 .turn.p0{background:#2b63c4;border-color:#7fa8f2;color:#fff}
 .turn.p1{background:#c92a7c;border-color:#f39cc9;color:#fff}
 .turn.p0 small,.turn.p1 small{color:rgba(255,255,255,.9);font-weight:600}
@@ -281,7 +287,8 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
   .dsum{font-size:1.5rem}
   .dpanel{gap:16px}
   .mv{padding:16px 18px;font-size:1.1rem}
-  .turn .nm{font-size:2.6rem}
+  .turn .nm{font-size:2.1rem}
+  .turn small{font-size:.9rem}
   .tdisp{font-size:3.6rem}
   .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:48vh}
   .list .txt{font-size:1.05rem}
@@ -289,7 +296,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
   .modal{width:min(520px,calc(100vw - 32px))}
 }
 @media (min-width:600px) and (max-width:899px){ .app.wide{max-width:820px} }
-@media (min-width:600px) and (orientation:portrait){ .board-svg{max-width:min(740px,54dvh);margin:4px auto 8px} .app.wide .turn .nm{font-size:2.1rem} .app.wide .turn{padding:6px 14px 8px;margin-bottom:6px} .dmoves{grid-template-columns:1fr 1fr} .dpanel{gap:10px;margin:4px 0 8px} }
+@media (min-width:600px) and (orientation:portrait){ .board-svg{max-width:min(740px,54dvh);margin:4px auto 8px} .dmoves{grid-template-columns:1fr 1fr} .dpanel{gap:10px;margin:4px 0 8px} }
 @media (min-width:900px){ .app.wide .board-svg{max-width:min(100%,calc(100dvh - 190px))} }
 /* teste de intimidade */
 .itprog{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:10px}
@@ -381,9 +388,9 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
     <!-- JOGO -->
     <section class="screen" id="game">
+      <div class="turn" id="turn"></div>
       <div class="gamegrid">
         <div id="colA">
-          <div class="turn" id="turn"></div>
           <div id="boardWrap" hidden>
             <svg id="boardSvg" class="board-svg" viewBox="0 0 480 480" role="img" aria-label="Tabuleiro"><g id="bStatic"></g><g id="bPins"></g></svg>
           </div>
@@ -411,6 +418,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
             <div class="dsum" id="dSum"></div>
             <div class="dmoves" id="dMoves"></div>
             <button class="btn primary big" id="rollBtn">Rolar dados</button>
+            <button class="btn ghost" id="undoBtn" hidden>Desfazer a última jogada</button>
           </div>
           <div id="roletaBox">
             <div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220" aria-label="Roleta"></svg></div>
@@ -516,7 +524,7 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.6.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1068,7 +1076,7 @@ $('backBtn').onclick = () => history.back();
 /* ---------- menu ---------- */
 function refreshMenu(){
   $('soundBtn').textContent = 'Som do temporizador: ' + (S.sound ? 'ligado' : 'desligado');
-  $('vibBtn').textContent = 'Vibração: ' + (S.vibrate ? 'ligada' : 'desligada');
+  $('vibBtn').textContent = 'Vibração (jogo e temporizador): ' + (S.vibrate ? 'ligada' : 'desligada');
   $('endBtn').hidden = !gameValid();
 }
 function openMenu(open){ if (open) refreshMenu(); $('menu').hidden = !open; $('menuShade').hidden = !open; }
@@ -1113,7 +1121,7 @@ function refreshModeNames(){ buildPinPicker(); }
 const PLAY_DESC = {
   roleta: 'A roleta sorteia a categoria: verdade, desafio ou eu nunca.',
   livre: 'Quem está na vez escolhe a categoria: verdade, desafio ou eu nunca.',
-  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Quem chegar primeiro à casa 75 vence.'
+  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Quem chegar primeiro à casa 85 vence.'
 };
 function setPlay(p){
   G.play = p;
@@ -1134,7 +1142,7 @@ $('modeGo').onclick = () => { go('game'); startGame(); };
 
 /* ---------- roleta ---------- */
 const ORDER = ['verdade', 'eununca', 'desafio'];
-const SLICE_COL = {verdade: '#2f7d4f', eununca: '#2c5fa8', desafio: '#b82a68'};
+const SLICE_COL = {verdade: '#2f7d4f', eununca: '#bf7d12', desafio: '#7a4fd0'};
 const SLICE_TXT = {verdade: 'Verdade', eununca: 'Eu nunca', desafio: 'Desafio'};
 function pol(r, a){ const rad = a * Math.PI / 180; return [(r * Math.sin(rad)).toFixed(2), (-r * Math.cos(rad)).toFixed(2)]; }
 function buildWheel(){
@@ -1226,6 +1234,7 @@ function beep(){
     });
   }catch(e){}
 }
+function buzzShort(pat){ try{ if (S.vibrate && navigator.vibrate) navigator.vibrate(pat); }catch(e){} }
 function buzz(){ if (S.vibrate && navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 800]); }
 
 let timerCleanup = null;
@@ -1266,7 +1275,7 @@ function timerNode(sec){
 /* ---------- partida ---------- */
 function saveGame(){
   S.game = {names: G.names, play: G.play, mode: G.mode, first: G.first, current: G.current, ts: Date.now()};
-  if (G.play === 'tabuleiro' && B) S.game.board = {pins: B.pins, p2: B.p2, colors: B.colors};
+  if (G.play === 'tabuleiro' && B) S.game.board = {v: 2, pins: B.pins, p2: B.p2, colors: B.colors, stats: B.stats};
   save();
 }
 function continueGame(){
@@ -1307,7 +1316,10 @@ function showChoice(){
   else { $('spinBtn').hidden = false; $('freeBox').hidden = true; }
 }
 function hideChoice(){ $('spinBtn').hidden = true; $('freeBox').hidden = true; }
+let turnShown = null;
+function syncTurn(){ const p = curActor(); if (p === null || p === undefined || p === turnShown) return; turnHTML(p, false); }
 function turnHTML(i, rolling){
+  turnShown = rolling ? null : i;
   const t = $('turn');
   t.className = 'turn'; void t.offsetWidth;
   t.className = 'turn' + (rolling ? ' rolling' : ' p' + i + ' pulse');
@@ -1382,6 +1394,7 @@ function pickFree(cat){
 
 function chip(cat){ return h('span', {class: 'chip ' + cat}, icon(cat, 15), h('span', {}, CAT_NAME[cat])); }
 function onSpinEnd(cat){
+  buzzShort(120);
   if (G.play === 'tabuleiro') $('roletaBox').hidden = true;
   if (cat === 'desafio') askDesafio('Como você quer o seu desafio?');
   else reveal(cat);
@@ -1412,6 +1425,7 @@ function reveal(cat){
   const res = $('result'); res.innerHTML = '';
   const r = draw(cat);
   renderCounters();
+  if (r && B && G.play === 'tabuleiro' && B.stats) B.stats.cards[cat]++;
   res.append(chip(cat));
   if (!r){
     const msg = cat === 'pesado' ? `Não há desafio quente disponível para ${pname(curActor())}.` : `A pasta "${CAT_NAME[cat]}" está vazia.`;
@@ -1848,9 +1862,10 @@ function focusEl(el){
 }
 
 const BC = 40;                                           // tamanho de uma casa no desenho
-const END = 75;   // casa de chegada (fase 2 = 71..74)
-const ROLETA_HOUSES = new Set(); for (let i = 4; i <= 68; i += 4) ROLETA_HOUSES.add(i);
-const STARS = new Set([15, 30, 45, 60]);
+const P1END = 80;  // última casa da fase 1 (com a setinha)
+const END = 85;   // casa de chegada (fase 2 = 81..84)
+const ROLETA_HOUSES = new Set(); for (let i = 4; i <= P1END; i += 4) ROLETA_HOUSES.add(i);
+const STARS = new Set([15, 30, 45, 60, 75]);
 const isRoleta = n => ROLETA_HOUSES.has(n);
 const PIN_COLORS = [
   {k: 'azul',    n: 'Azul',    c: '#2f6fe0', t: '#ffffff'},
@@ -1874,14 +1889,16 @@ const CENTER_XY = {x: 6 * BC, y: 6 * BC};
   for (let y = 10; y >= 1; y--) CELLS[n++] = cell(10, y);   // 44..53  anel de dentro, subindo
   for (let x = 9; x >= 1; x--) CELLS[n++] = cell(x, 1);     // 54..62  anel de dentro, para a esquerda
   for (let y = 2; y <= 9; y++) CELLS[n++] = cell(1, y);     // 63..70  anel de dentro, descendo
-  for (let k = 71; k < END; k++){                           // 71..74  fase 2, em volta da casa 75
-    const a = (135 + 70 * (k - 71)) * Math.PI / 180;
+  for (let x = 1; x <= 9; x++) CELLS[n++] = cell(x, 10);    // 71..79  fileira de baixo do anel de dentro
+  CELLS[n++] = cell(9, 9);                                  // 80      última casa da fase 1
+  for (let k = P1END + 1; k < END; k++){                    // 81..84  fase 2, em volta da casa de chegada
+    const a = (135 + 70 * (k - P1END - 1)) * Math.PI / 180;
     P2CELLS[k] = {x: CENTER_XY.x + 104 * Math.cos(a), y: CENTER_XY.y + 104 * Math.sin(a)};
   }
 })();
 function pinCenter(pos){
   if (pos === 0) return START_XY;
-  if (pos <= 70) return CELLS[pos];
+  if (pos <= P1END) return CELLS[pos];
   if (pos < END) return P2CELLS[pos];
   return CENTER_XY;
 }
@@ -1897,19 +1914,19 @@ function buildBoardStatic(){
   s += `<rect x="${2 * BC - 6}" y="${2 * BC - 6}" width="${8 * BC + 12}" height="${8 * BC + 12}" rx="12" fill="#4a0f1f" stroke="#6b1a2e"/>`;
   s += `<rect x="${11 * BC + 2}" y="${11 * BC + 2}" width="${BC - 4}" height="${BC - 4}" rx="6" fill="#1b0409" stroke="#c9a86a" stroke-dasharray="3 2"/>`;
   s += `<text x="${START_XY.x}" y="${11 * BC + BC - 5}" font-size="7.5" fill="#d9c7a0" text-anchor="middle">INÍCIO</text>`;
-  const trail = [CELLS[70]]; for (let k = 71; k < END; k++) trail.push(P2CELLS[k]); trail.push(CENTER_XY);
+  const trail = [CELLS[P1END]]; for (let k = P1END + 1; k < END; k++) trail.push(P2CELLS[k]); trail.push(CENTER_XY);
   s += `<polyline points="${trail.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ')}" fill="none" stroke="#e3b341" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 5"/>`;
-  for (let n = 1; n <= 70; n++){
+  for (let n = 1; n <= P1END; n++){
     const c = CELLS[n], w = BC - 4, x = c.x - BC / 2 + 2, y = c.y - BC / 2 + 2;
     const rol = isRoleta(n), star = STARS.has(n);
-    const fill = rol ? '#c96f3f' : n === 70 ? '#d8c49a' : '#f4e9d3', tc = rol ? '#fff7ea' : '#4a0f1f';
+    const fill = rol ? '#c96f3f' : '#f4e9d3', tc = rol ? '#fff7ea' : '#4a0f1f';
     s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="${fill}" stroke="#2a0711"/>`;
     s += `<text x="${x + 4}" y="${y + 11}" font-size="10" font-weight="700" fill="${tc}">${n}</text>`;
     if (star) s += `<polygon points="${starPts(x + w - 9, y + 9, 7, 3)}" fill="#e0a800" stroke="#8a6a12" stroke-width=".6"/>`;
     if (rol) s += wheelIcon(x + w - 9, star ? y + w - 8 : y + 9);
-    if (n === 70) s += `<polygon points="${x + w - 14},${y + 4} ${x + w - 5},${y + 9} ${x + w - 14},${y + 14}" fill="#4a0f1f"/>`;
+    if (n === P1END) s += `<polygon points="${x + w - 14},${y + w - 14} ${x + w - 5},${y + w - 9} ${x + w - 14},${y + w - 4}" fill="#fff7ea"/>`;
   }
-  for (let k = 71; k < END; k++){
+  for (let k = P1END + 1; k < END; k++){
     const c = P2CELLS[k];
     s += `<rect x="${(c.x - 17).toFixed(1)}" y="${(c.y - 17).toFixed(1)}" width="34" height="34" rx="6" fill="#2a9d8f" stroke="#12554d"/>`;
     s += `<text x="${(c.x - 13).toFixed(1)}" y="${(c.y - 6).toFixed(1)}" font-size="9" font-weight="700" fill="#e9fffb">${k}</text>`;
@@ -1993,22 +2010,35 @@ function buildPinPicker(){
 /* ---------- estado e regras ---------- */
 let B = null;
 function newBoard(){
-  return {pins: [[0, 0], [0, 0]], p2: [null, null], colors: [G.colors[0], G.colors[1]], busy: false, moves: null, cur: 0, q: []};
+  return {v: 2, pins: [[0, 0], [0, 0]], p2: [null, null], colors: [G.colors[0], G.colors[1]], busy: false, moves: null, cur: 0, q: [],
+    stats: {cap: [0, 0], cards: {verdade: 0, desafio: 0, eununca: 0, pesado: 0}, turns: 0}, turnSnap: null, undoSnap: null};
+}
+function snapBoard(){
+  return {pins: B.pins.map(a => a.slice()), p2: B.p2.slice(), cur: G.current, stats: JSON.parse(JSON.stringify(B.stats))};
 }
 function sanitizeBoard(b){
   const nb = newBoard();
   if (!b || typeof b !== 'object') return nb;
   if (Array.isArray(b.pins) && b.pins.length === 2 && b.pins.every(a => Array.isArray(a) && a.length === 2 && a.every(n => Number.isInteger(n) && n >= 0 && n <= END))) nb.pins = b.pins.map(a => a.slice());
   if (Array.isArray(b.p2) && b.p2.length === 2) nb.p2 = b.p2.map(v => v === 0 || v === 1 ? v : null);
-  for (let p = 0; p < 2; p++) if (nb.p2[p] !== null && !(nb.pins[p][nb.p2[p]] >= 71)) nb.p2[p] = null;
+  if (b.v !== 2){   // partida salva numa versão antiga (tabuleiro de 75 casas): pinos da reta final voltam para a casa 69
+    nb.pins = nb.pins.map(a => a.map(n => n >= 70 ? 69 : n)); nb.p2 = [null, null];
+  }
+  for (let p = 0; p < 2; p++) if (nb.p2[p] !== null && !(nb.pins[p][nb.p2[p]] > P1END)) nb.p2[p] = null;
+  const st = b.stats;
+  if (st && Array.isArray(st.cap) && st.cap.length === 2 && st.cards && typeof st.cards === 'object'){
+    const n0 = v => Number.isInteger(v) && v >= 0 ? v : 0;
+    nb.stats = {cap: [n0(st.cap[0]), n0(st.cap[1])], cards: {}, turns: n0(st.turns)};
+    ['verdade', 'desafio', 'eununca', 'pesado'].forEach(k => { nb.stats.cards[k] = n0(st.cards[k]); });
+  }
   if (Array.isArray(b.colors) && b.colors.length === 2 && b.colors.every(n => Number.isInteger(n) && n >= 0 && n < PIN_COLORS.length) && b.colors[0] !== b.colors[1]) nb.colors = b.colors.slice();
   return nb;
 }
-/* Fase 1: saldo > 0 anda, < 0 recua (mínimo: início), 0 só vale em casa de roleta. Pino na 70 com saldo > 0 vai para a 71. */
+/* Fase 1: saldo > 0 anda, < 0 recua (mínimo: início), 0 só vale em casa de roleta. Pino na 80 com saldo > 0 vai para a 81. */
 function calcMove(pos, saldo){
   if (saldo > 0){
-    if (pos === 70) return {kind: 'enter2', to: 71};
-    return {kind: 'forward', to: Math.min(70, pos + saldo)};
+    if (pos === P1END) return {kind: 'enter2', to: P1END + 1};
+    return {kind: 'forward', to: Math.min(P1END, pos + saldo)};
   }
   if (saldo < 0){
     if (pos === 0) return null;
@@ -2019,7 +2049,7 @@ function calcMove(pos, saldo){
 /* captura só andando para a frente; não vale em ★, contra dois pinos juntos, nem contra quem já está na fase 2 */
 function tryCapture(p, to){
   const o = 1 - p;
-  if (to < 1 || to > 70 || STARS.has(to) || B.p2[o] !== null) return false;
+  if (to < 1 || to > P1END || STARS.has(to) || B.p2[o] !== null) return false;
   const here = [0, 1].filter(i => B.pins[o][i] === to);
   if (here.length !== 1) return false;
   B.pins[o][here[0]] = 0;
@@ -2027,6 +2057,7 @@ function tryCapture(p, to){
 }
 
 function initDicePanel(){
+  turnShown = null;
   $('dicePanel').hidden = true; $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
   const t = $('turn'); t.className = 'turn'; t.innerHTML = '';
   t.append(h('small', {}, 'Sorteio inicial'), h('span', {class: 'nm'}, 'Quem começa?'));
@@ -2060,9 +2091,11 @@ async function rollInit(){
   b.onclick = () => { $('initPanel').hidden = true; G.first = w; G.current = w; turnHTML(w, false); saveGame(); boardTurnBegin(); };
 }
 
-function boardTurnBegin(){
+function boardTurnBegin(noUndo){
   if (!B) return;
   const p = G.current;
+  B.undoSnap = noUndo === true ? null : (B.turnSnap || null);
+  B.turnSnap = snapBoard();
   B.busy = false; B.moves = null; B.cur = p; B.q = []; B.ph2 = false; B.extraUsed = false;
   G.actor = null; G.onCardDone = null;
   $('initPanel').hidden = true; $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
@@ -2079,11 +2112,20 @@ function boardTurnBegin(){
     $('dWho').textContent = `${pname(p)}, é a sua vez de rolar os dados.`;
     rb.textContent = 'Rolar dados'; rb.onclick = rollDice;
   }
+  const ub = $('undoBtn'); ub.hidden = !B.undoSnap; ub.onclick = undoLast;
   renderPins(); focusEl($('dicePanel'));
+}
+function undoLast(){
+  if (!B || B.busy || !B.undoSnap) return;
+  const s = B.undoSnap;
+  B.pins = s.pins.map(a => a.slice()); B.p2 = s.p2.slice(); B.stats = JSON.parse(JSON.stringify(s.stats));
+  G.current = s.cur; B.turnSnap = null;
+  turnHTML(G.current, false); saveGame(); boardTurnBegin(true);
+  toast('Última jogada desfeita. As cartas já sorteadas não voltam ao monte.');
 }
 async function rollDice(){
   if (!B || B.busy) return;
-  B.busy = true;
+  B.busy = true; $('undoBtn').hidden = true;
   $('rollBtn').hidden = true; $('dMoves').innerHTML = ''; $('dSum').textContent = '';
   const d1 = $('dp1'), d2 = $('dp2'), dn = $('dn');
   d1.classList.add('roll'); d2.classList.add('roll');
@@ -2114,7 +2156,7 @@ function showMoves(saldo){
   keys.forEach(k => {
     const i = +k, m = mv[i], from = B.pins[p][i];
     const label = m.kind === 'none' ? `fica na ${where(from)} e gira a roleta de novo`
-      : m.kind === 'enter2' ? 'casa 70 → 71 (entra na fase 2)' : `${where(from)} → ${where(m.to)}`;
+      : m.kind === 'enter2' ? `casa ${P1END} → ${P1END + 1} (entra na fase 2)` : `${where(from)} → ${where(m.to)}`;
     box.append(h('button', {class: 'mv', onclick: () => choosePin(p, i)}, h('span', {class: 'sw', style: 'background:' + col.c}), h('span', {}, `Pino ${i + 1}: ${label}`)));
   });
   focusEl(box);
@@ -2141,12 +2183,12 @@ function animateMove(p, i, from, to, cb){
 function afterMove(p, i, m){
   const evs = [];
   if (m.kind === 'forward' && tryCapture(p, m.to)){
-    renderPins();
+    renderPins(); B.stats.cap[p]++;
     evs.push({t: 'capture', victim: 1 - p, mover: p});
   }
   if (m.kind === 'enter2'){
     B.p2[p] = i; renderPins();
-    evs.push({t: 'notice', text: `${pname(p)} chegou à casa 71 e entra na fase 2! O outro pino fica parado. Agora gira as duas roletas.`},
+    evs.push({t: 'notice', text: `${pname(p)} chegou à casa ${P1END + 1} e entra na fase 2! O outro pino fica parado. Agora gira as duas roletas.`},
       {t: 'roleta', who: p, label: 'Roleta dupla (1 de 2).'},
       {t: 'roleta', who: p, label: 'Roleta dupla (2 de 2).'});
     B.ph2 = true; B.extraUsed = false;
@@ -2157,6 +2199,7 @@ function afterMove(p, i, m){
   startEvents(evs);
 }
 function startPhase2(p){
+  $('undoBtn').hidden = true;
   B.ph2 = true; B.extraUsed = false;
   startEvents([
     {t: 'roleta', who: p, label: 'Roleta dupla (1 de 2).'},
@@ -2171,7 +2214,7 @@ function startEvents(evs){
 }
 function nextEvent(){
   stopTimer(); $('roletaBox').hidden = true; $('wheel2Box').hidden = true;
-  const res = $('result'); res.innerHTML = ''; G.actor = null;
+  const res = $('result'); res.innerHTML = ''; G.actor = null; syncTurn();
   const ev = B && B.q.shift();
   if (!ev){ boardEndTurn(); return; }
   const say = txt => h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, txt);
@@ -2179,12 +2222,12 @@ function nextEvent(){
     res.append(say(ev.text), h('button', {class: 'btn primary big', onclick: () => nextEvent()}, 'Continuar'));
     focusEl(res);
   } else if (ev.t === 'capture'){
-    G.actor = ev.victim;
+    G.actor = ev.victim; syncTurn(); buzzShort([200, 100, 200]);
     res.append(chip('eununca'), say(`${pname(ev.mover)} capturou um pino de ${pname(ev.victim)}! O pino volta ao início e ${pname(ev.victim)} pega uma carta Eu nunca.`),
       h('button', {class: 'btn primary big', onclick: () => reveal('eununca')}, 'Pegar carta'));
     focusEl(res);
   } else if (ev.t === 'roleta'){
-    G.actor = ev.who;
+    G.actor = ev.who; syncTurn();
     $('roletaBox').hidden = false; $('spinBtn').hidden = false;
     res.append(say(`${ev.label} ${pname(ev.who)} gira a roleta.`));
     focusEl($('roletaBox'));
@@ -2193,13 +2236,13 @@ function nextEvent(){
   }
 }
 function doMove2(p){
-  G.actor = p;
+  G.actor = p; syncTurn();
   $('wheel2Box').hidden = false; $('spin2Btn').hidden = false;
   $('result').append(h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(p)}: avança ou fica?`));
   focusEl($('wheel2Box'));
   $('spin2Btn').onclick = () => {
     $('spin2Btn').hidden = true; $('result').innerHTML = '';
-    spinGeneric($('wheel2'), ['avanca', 'fica'], 'Spin2', out => { $('wheel2Box').hidden = true; applyMove2(p, out); });
+    spinGeneric($('wheel2'), ['avanca', 'fica'], 'Spin2', out => { buzzShort(120); $('wheel2Box').hidden = true; applyMove2(p, out); });
   };
 }
 function applyMove2(p, out){
@@ -2217,7 +2260,7 @@ function applyMove2(p, out){
 }
 function boardEndTurn(){
   G.onCardDone = null; G.actor = null;
-  if (B){ B.q = []; B.moves = null; }
+  if (B){ B.q = []; B.moves = null; B.stats.turns++; }
   $('dicePanel').hidden = true; renderPins();
   nextTurn();
 }
@@ -2228,16 +2271,28 @@ function boardWin(p){
   renderPins();
   const res = $('result'); res.innerHTML = '';
   const loser = 1 - p;
+  B.stats.turns++; G.actor = loser; syncTurn(); buzzShort([300, 100, 300, 100, 600]);
   res.append(h('div', {class: 'winner'}, `${pname(p)} venceu!`),
     h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(loser)} pega um último desafio.`),
-    h('button', {class: 'btn primary big', onclick: () => { G.actor = loser; G.onCardDone = finishBoard; askDesafio(`Último desafio de ${pname(loser)}. Como você quer?`); }}, 'Pegar o último desafio'));
+    h('button', {class: 'btn primary big', onclick: () => { G.actor = loser; syncTurn(); G.onCardDone = () => finishBoard(p); askDesafio(`Último desafio de ${pname(loser)}. Como você quer?`); }}, 'Pegar o último desafio'));
   focusEl(res);
 }
-function finishBoard(){
+function finishBoard(w){
   G.onCardDone = null; G.actor = null; stopTimer();
   const res = $('result'); res.innerHTML = '';
+  const st = B.stats, row = (k, v) => h('div', {class: 'sumrow'}, h('span', {}, k), h('b', {}, String(v)));
+  const total = st.cards.verdade + st.cards.desafio + st.cards.eununca + st.cards.pesado;
   res.append(h('div', {class: 'winner'}, 'Fim de jogo!'),
+    h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(w)} venceu.`),
+    h('div', {class: 'summary'},
+      row('Turnos', st.turns),
+      row(`Capturas de ${pname(0)}`, st.cap[0]),
+      row(`Capturas de ${pname(1)}`, st.cap[1]),
+      row('Cartas sorteadas', total),
+      row('Verdade', st.cards.verdade), row('Desafio', st.cards.desafio),
+      row('Eu nunca', st.cards.eununca), row('Desafio quente', st.cards.pesado)),
     h('button', {class: 'btn primary big', onclick: () => endGame(true)}, 'Voltar ao início'));
+  focusEl(res);
 }
 buildBoardStatic(); buildWheel2();
 
