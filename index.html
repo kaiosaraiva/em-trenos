@@ -301,6 +301,7 @@ html{scroll-padding-top:4.2rem}
 @media (min-width:600px) and (orientation:portrait){ .board-svg{max-width:min(740px,54dvh);margin:4px auto 8px} .dmoves{grid-template-columns:1fr 1fr} .dpanel{gap:10px;margin:4px 0 8px} }
 @media (min-width:900px){ .app.wide .board-svg{max-width:min(100%,calc(100dvh - 190px))} }
 /* teste de intimidade */
+.itcat{display:flex;flex-direction:column;gap:2px;align-items:center}.itcat small{font-weight:400;opacity:.85;font-size:.82rem}
 .itprog{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:10px}
 .itrow{display:flex;gap:18px;align-items:center;justify-content:center;margin:8px 0 18px}
 .thermo{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
@@ -440,11 +441,9 @@ html{scroll-padding-top:4.2rem}
     <section class="screen" id="intim">
       <div id="itStart">
         <h2 class="title">Teste de intimidade</h2>
-        <p class="sub">Frases sobre o que vocês já viveram juntos. Respondam em dupla, uma resposta só: <b>Já fizemos</b> ou <b>Ainda não</b>. São 25 frases, e no fim o termômetro mostra a temperatura de vocês.</p>
-        <div class="stack">
-          <button class="btn primary big" id="itGo">Começar o teste</button>
-          <button class="btn ghost" id="itEdit">Editar as frases</button>
-        </div>
+        <p class="sub">Escolham a relação de vocês. Respondam em dupla, uma resposta só: <b>Já fizemos</b> ou <b>Ainda não</b>. São 25 respostas, e no fim o termômetro mostra a temperatura de vocês.</p>
+        <div class="stack" id="itCats"></div>
+        <div class="stack"><button class="btn ghost" id="itEdit">Editar as frases</button></div>
       </div>
       <div id="itPlay" hidden>
         <div class="itprog" id="itProg"></div>
@@ -464,10 +463,12 @@ html{scroll-padding-top:4.2rem}
     <!-- FRASES DO TESTE -->
     <section class="screen" id="itcfg">
       <h2 class="title">Frases do teste</h2>
+      <div class="tabs" id="itCatTabs"></div>
       <div class="tabs" id="itTabs"></div>
       <ul class="list" id="itList"></ul>
       <textarea class="addbox" id="itAddBox" placeholder="Escreva as frases novas, como o casal falaria: &quot;Já cozinhamos juntos&quot;. Cada Enter é uma frase."></textarea>
       <div class="destbox"><p>Nível de intimidade das frases novas</p><div class="seg" id="itLvSeg"></div></div>
+      <div class="destbox" id="itKindBox"><p>Tipo das frases novas</p><div class="seg" id="itKindSeg"></div></div>
       <p class="note" id="itAddNote"></p>
       <button class="btn primary" id="itAddBtn" disabled>Adicionar frases</button>
     </section>
@@ -526,7 +527,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -674,6 +675,12 @@ function freshState(){
 }
 const GAME_TTL = 12 * 3600 * 1000;   // partida salva expira em 12 horas
 let TIMER_MIG = 0;                   // quantas cartas ganharam temporizador ao atualizar
+const IT_CATS = [
+  {k: 'conhecidos', n: 'Conhecidos', d: 'Se conheceram há pouco ou estão se ficando', amizade: true},
+  {k: 'amigos', n: 'Amigos', d: 'Amizade do dia a dia', amizade: true},
+  {k: 'longa', n: 'Amigos de longa data', d: 'Amizade antiga, de muita confiança', amizade: true},
+  {k: 'namorados', n: 'Namorados', d: 'Casal de namoro', amizade: false},
+  {k: 'casados', n: 'Casados', d: 'Casal que já vive junto', amizade: false}];
 function normalize(r){
   if (!r.remaining || typeof r.remaining !== 'object') r.remaining = {};
   for (const c of CATS){
@@ -689,7 +696,8 @@ function normalize(r){
   }
   if (!r.pesadoNR){ r.remaining.pesado = shuffle(r.cards.pesado.map(x => x.id)); r.pesadoNR = true; }   // 1.4: quentes passam a não repetir
   r.intim = (Array.isArray(r.intim) ? r.intim : []).filter(x => x && typeof x.t === 'string' && x.t.trim())
-    .map(x => ({id: typeof x.id === 'string' ? x.id : uid(), t: x.t.trim().slice(0, 600), lv: Math.max(1, Math.min(5, Math.round(+x.lv) || 3))}));
+    .map(x => ({id: typeof x.id === 'string' ? x.id : uid(), t: x.t.trim().slice(0, 600), lv: Math.max(1, Math.min(5, Math.round(+x.lv) || 3)),
+      c: IT_CATS.some(c => c.k === x.c) ? x.c : 'namorados', k: x.k === 'r' ? 'r' : 'a'}));
   delete r.names;   // os nomes nunca ficam gravados
   if (!['dark', 'light', 'auto'].includes(r.theme)) r.theme = 'dark';
   if (!r.seeded || typeof r.seeded !== 'object') r.seeded = {};
@@ -984,6 +992,20 @@ const SEED_INTIM3 = {
   4: ["Já nos vimos pelados.", "Já tomamos banho juntos.", "Já dormimos sem roupa.", "Já falamos sobre os nossos desejos.", "Já falamos sobre os nossos limites.", "Já passamos a noite nos beijando.", "Já passamos a noite só de carinho.", "Já tomamos banho de banheira juntos.", "Já fizemos massagem com óleo.", "Já contamos um medo secreto um ao outro.", "Já mostramos fotos antigas um ao outro.", "Já ficamos acordados até o amanhecer.", "Já usamos o banheiro com o outro por perto.", "Já tivemos uma noite de intimidade.", "Já fizemos uma surpresa romântica.", "Já acordamos juntos e ficamos mais um pouco na cama.", "Já nos mostramos vulneráveis um para o outro.", "Já demos um presente pessoal um ao outro.", "Já nos provocamos no meio do dia.", "Já mandamos uma mensagem provocante.", "Já nos beijamos em um lugar inusitado.", "Já tivemos um momento a sós inesquecível.", "Já nos olhamos nos olhos sem dizer nada, e foi intenso.", "Já fizemos um jogo ousado juntos."],
   5: ["Já ficamos vários dias juntos.", "Já falamos \"eu te amo\".", "Já acordamos juntos várias vezes.", "Já falamos sobre morar juntos.", "Já falamos sobre casar.", "Já fomos a uma festa de família como casal.", "Já escolhemos algo para a casa juntos.", "Já cuidamos de um bicho juntos.", "Já nos apresentamos como casal.", "Já moramos juntos, nem que por um tempo.", "Já fizemos planos para o futuro.", "Já brigamos feio e ficamos mais próximos.", "Já cuidamos um do outro em uma fase difícil.", "Já falamos sobre ter filhos.", "Já fizemos uma promessa um ao outro.", "Já guardamos a chave da casa um do outro.", "Já nos apoiamos em um momento difícil.", "Já tivemos uma conversa séria sobre a vida.", "Já imaginamos a nossa vida juntos.", "Já planejamos uma viagem longa juntos.", "Já dividimos contas juntos.", "Já pensamos em ficar juntos para sempre.", "Já nos chamamos de \"meu amor\".", "Já sentimos que éramos família um do outro."]
 };
+const SEED_INTIM17 = {"conhecidos":{"1":[["Já trocamos mensagens.",0],["Já nos seguimos nas redes sociais.",0],["Já nos falamos por vídeo.",0],["Já rimos juntos de alguma coisa.",0],["Já conversamos sobre os nossos gostos.",0],["Já mandamos meme um para o outro.",0],["Já ouvimos música juntos.",0],["Já trocamos de telefone um com o outro.",0],["Já conversamos sobre o trabalho ou o estudo de cada um.",0],["Já contamos de onde somos.",0],["Já falamos sobre o que gostamos de comer.",0],["Já mandamos áudio um para o outro.",0],["Já combinamos de nos encontrar.",0],["Já nos encontramos em um grupo de amigos.",0],["Já tiramos uma foto juntos.",0],["Já falamos sobre os nossos hobbies.",0],["Já indicamos uma série ou um filme um ao outro.",0],["Já conversamos sem perceber a hora passar.",0],["Já nos cumprimentamos com um abraço.",0],["Já falamos sobre bichos de estimação.",0]],"2":[["Já saímos só nós dois.",0],["Já tomamos um café juntos.",0],["Já comemos juntos.",0],["Já fomos a um restaurante juntos.",0],["Já fomos a uma festa juntos.",0],["Já fomos ao cinema juntos.",0],["Já passeamos juntos.",0],["Já conversamos até de madrugada.",0],["Já ficamos em silêncio juntos e foi confortável.",0],["Já contamos algo pessoal um ao outro.",0],["Já conversamos sobre a nossa família.",0],["Já falamos sobre os nossos sonhos.",0],["Já nos arrumamos com cuidado para nos encontrar.",0],["Já ficamos mais tempo juntos do que o previsto.",0],["Já fizemos uma ligação longa.",0],["Já pedimos comida juntos.",0],["Já dividimos uma sobremesa.",0],["Já fomos a um show juntos.",0],["Já bebemos alguma coisa juntos.",0],["Já combinamos de nos ver de novo.",0]],"3":[["Já conhecemos os amigos um do outro.",0],["Já contamos um segredo pequeno um ao outro.",0],["Já fomos à casa um do outro.",0],["Já dançamos juntos.",0],["Já nos vimos sem arrumação.",0],["Já passamos um dia inteiro juntos.",0],["Já cozinhamos juntos.",0],["Já fizemos uma viagem curta juntos.",0],["Já falamos sobre os nossos antigos relacionamentos.",0],["Já demos as mãos.",1],["Já nos abraçamos por bastante tempo.",0],["Já ajudamos um ao outro com um problema.",0],["Já emprestamos algo um ao outro.",0],["Já nos vimos de pijama ou de roupa de ficar em casa.",0],["Já dormimos no mesmo lugar, mas em camas separadas.",0],["Já falamos sobre o que cada um quer da vida.",0],["Já tivemos uma conversa difícil e seguimos bem.",0],["Já ligamos só para saber como o outro estava.",0],["Já fomos juntos a um evento de um dos dois.",0],["Já nos olhamos nos olhos e rimos de nervoso.",1]],"4":[["Já nos beijamos.",1],["Já conhecemos algum familiar um do outro.",0],["Já contamos um medo um ao outro.",0],["Já choramos na frente um do outro.",0],["Já cuidamos um do outro quando um estava mal.",0],["Já passamos uma noite inteira conversando.",0],["Já nos apoiamos em um momento difícil.",0],["Já demos um presente um ao outro.",0],["Já ficamos abraçados sem falar nada.",1],["Já passamos o dia todo juntos, sem hora para acabar.",0],["Já falamos sobre o que sentimos um pelo outro.",0],["Já dividimos algo bem pessoal da nossa história.",0],["Já pedimos um conselho importante um ao outro.",0],["Já nos vimos doentes.",0],["Já dormimos na casa um do outro.",0],["Já defendemos um ao outro diante de outras pessoas.",0],["Já ficamos juntos até o amanhecer.",0],["Já nos beijamos em público.",1],["Já combinamos uma viagem juntos.",0],["Já contamos um segredo que ninguém mais sabe.",0]],"5":[["Já viajamos juntos.",0],["Já passamos uma data especial juntos.",0],["Já conhecemos os pais um do outro.",0],["Já falamos sobre o futuro um com o outro.",0],["Já fizemos planos para daqui a um tempo.",0],["Já fomos a um evento de família um do outro.",0],["Já contamos o nosso maior segredo.",0],["Já cuidamos um do outro em um momento delicado.",0],["Já dividimos uma conta sem nos importar com quem pagou.",0],["Já deixamos algo nosso na casa do outro.",0],["Já nos apresentamos como alguém importante para outras pessoas.",0],["Já nos perdoamos depois de um erro.",0],["Já ficamos juntos por vários dias seguidos.",0],["Já fizemos uma surpresa um para o outro.",0],["Já deixamos de fazer outro plano para ficar com o outro.",0],["Já choramos de rir e de emoção juntos.",0],["Já passamos a noite juntos.",1],["Já dissemos \"eu gosto de você\".",0],["Já combinamos de nos apoiar em algo importante.",0],["Já pensamos em ficar mais tempo juntos.",0]]},"amigos":{"1":[["Já trocamos mensagens.",0],["Já mandamos meme um para o outro.",0],["Já rimos até doer a barriga.",0],["Já ouvimos música juntos.",0],["Já indicamos filme ou série um ao outro.",0],["Já mandamos áudio um para o outro.",0],["Já nos falamos por vídeo.",0],["Já conversamos sobre os nossos gostos.",0],["Já tiramos fotos engraçadas juntos.",0],["Já jogamos algo juntos.",0],["Já falamos mal do mesmo filme ruim.",0],["Já nos cumprimentamos com um abraço.",0],["Já conversamos sobre como foi o nosso dia.",0],["Já combinamos de fazer algo juntos.",0],["Já comemos juntos.",0],["Já tomamos um café juntos.",0],["Já criamos uma piada só nossa.",0],["Já marcamos o outro em um post engraçado.",0],["Já mandamos mensagem só para dizer oi.",0],["Já vimos um jogo ou uma partida juntos.",0]],"2":[["Já saímos só nós dois.",0],["Já fomos a uma festa juntos.",0],["Já fomos a um show juntos.",0],["Já fizemos uma maratona de série juntos.",0],["Já tomamos uma bebida juntos.",0],["Já fomos ao cinema juntos.",0],["Já passamos o dia juntos.",0],["Já fizemos uma caminhada juntos.",0],["Já conhecemos os amigos um do outro.",0],["Já fomos à casa um do outro.",0],["Já cozinhamos juntos.",0],["Já pedimos comida juntos.",0],["Já conversamos até de madrugada.",0],["Já fizemos um programa sem nenhum plano.",0],["Já ajudamos um ao outro com um trabalho ou um estudo.",0],["Já demos um conselho um ao outro.",0],["Já ouvimos um desabafo um do outro.",0],["Já combinamos um apelido só nosso.",0],["Já cantamos juntos, bem alto.",0],["Já viramos a noite jogando ou conversando.",0]],"3":[["Já contamos um segredo um ao outro.",0],["Já dormimos na casa um do outro.",0],["Já fizemos uma viagem curta juntos.",0],["Já nos vimos de pijama.",0],["Já nos vimos sem arrumação.",0],["Já ajudamos um ao outro em uma mudança.",0],["Já emprestamos dinheiro um ao outro.",0],["Já dividimos uma conta sem fazer conta.",0],["Já nos defendemos em uma discussão.",0],["Já passamos o dia inteiro de pijama juntos.",0],["Já ficamos em silêncio juntos, sem constrangimento.",0],["Já fomos a uma festa de família um do outro.",0],["Já ouvimos um problema de amor um do outro.",0],["Já fizemos uma surpresa um para o outro.",0],["Já nos vimos tristes.",0],["Já passamos muito tempo juntos sem sair de casa.",0],["Já usamos uma roupa um do outro.",0],["Já comemoramos o aniversário um do outro.",0],["Já saímos de um lugar chato juntos, rindo.",0],["Já pedimos desculpas depois de uma discussão.",0]],"4":[["Já choramos na frente um do outro.",0],["Já viajamos juntos.",0],["Já conhecemos a família um do outro.",0],["Já cuidamos um do outro quando estávamos mal.",0],["Já contamos um medo um ao outro.",0],["Já contamos algo que ninguém mais sabe.",0],["Já passamos por uma fase difícil juntos.",0],["Já ficamos acordados a noite toda conversando sobre a vida.",0],["Já nos vimos bêbados.",0],["Já pedimos ajuda um ao outro em um momento sério.",0],["Já fomos juntos a uma consulta ou a um exame.",0],["Já guardamos um segredo importante um do outro.",0],["Já falamos uma verdade difícil um para o outro.",0],["Já nos apoiamos em uma decisão importante.",0],["Já lemos mensagens antigas e rimos de tudo.",0],["Já dividimos o mesmo quarto em uma viagem.",0],["Já dormimos na mesma cama, só como amigos.",0],["Já ficamos de mal e fizemos as pazes.",0],["Já fomos chamados de \"casal\" por engano e rimos.",0],["Já nos abraçamos por muito tempo.",1]],"5":[["Já cuidamos um do outro quando estava doente.",0],["Já deixamos tudo para ajudar um ao outro.",0],["Já ficamos ao lado um do outro no pior momento.",0],["Já guardamos a chave da casa um do outro.",0],["Já passamos uma virada de ano ou um feriado juntos.",0],["Já dividimos um sonho grande um com o outro.",0],["Já nos apresentamos como \"melhor amigo\" ou \"melhor amiga\".",0],["Já participamos de uma fase importante da vida um do outro.",0],["Já comemoramos uma conquista grande juntos.",0],["Já chamamos o outro de \"irmão\" ou \"irmã\".",0],["Já pedimos ao outro para ficar por perto em um momento difícil.",0],["Já perdoamos um erro sério um do outro.",0],["Já contamos tudo, sem esconder nada.",0],["Já tivemos um clima de mais que amizade e rimos depois.",1],["Já nos beijamos.",1],["Já nos olhamos nos olhos e sentimos algo diferente.",1],["Já sentimos saudade um do outro, mesmo nos vendo sempre.",0],["Já ficamos o dia inteiro juntos sem nos cansar.",0],["Já planejamos uma viagem grande juntos.",0],["Já confiamos a casa ou o bicho de estimação ao outro.",0]]},"longa":{"1":[["Já nos lembramos de uma história antiga e rimos muito.",0],["Já mandamos uma foto antiga um ao outro.",0],["Já temos uma piada que só nós dois entendemos.",0],["Já nos falamos todos os dias, sem motivo.",0],["Já adivinhamos o que o outro ia dizer.",0],["Já terminamos a frase um do outro.",0],["Já pedimos o mesmo prato sem combinar.",0],["Já rimos de algo que ninguém mais achou graça.",0],["Já usamos um apelido que vem de muito tempo.",0],["Já mandamos uma música que era a cara do outro.",0],["Já ligamos só para matar a saudade.",0],["Já assistimos a um filme que já tínhamos visto juntos.",0],["Já passamos um tempão ao telefone.",0],["Já nos encontramos por acaso e foi uma festa.",0],["Já fomos a um lugar que lembra a nossa história.",0],["Já rimos de uma foto antiga um do outro.",0],["Já lembramos como nos conhecemos.",0],["Já desejamos feliz aniversário um ao outro à meia-noite.",0],["Já mandamos mensagem lembrando de uma data só nossa.",0],["Já guardamos uma lembrança do outro.",0]],"2":[["Já ficamos juntos de um dia para o outro.",0],["Já fomos à casa um do outro sem avisar.",0],["Já nos sentimos em casa na casa do outro.",0],["Já abrimos a geladeira do outro sem pedir.",0],["Já conhecemos os pais um do outro.",0],["Já fomos a uma festa de família um do outro.",0],["Já viramos a noite conversando.",0],["Já fizemos um programa só por fazer.",0],["Já passamos uma festa de fim de ano juntos.",0],["Já conhecemos os namorados e as namoradas um do outro.",0],["Já cozinhamos juntos várias vezes.",0],["Já ajudamos um ao outro a se arrumar para um encontro.",0],["Já fomos a um casamento juntos.",0],["Já emprestamos coisas um ao outro sem pedir de volta.",0],["Já passamos o dia inteiro de pijama juntos.",0],["Já dormimos na casa um do outro sem aviso.",0],["Já nos vimos sem arrumação.",0],["Já fizemos uma viagem curta juntos.",0],["Já dançamos juntos sem ligar para o que pensavam.",0],["Já cantamos juntos, fora do tom.",0]],"3":[["Já nos apoiamos depois de um término.",0],["Já passamos uma fase ruim juntos.",0],["Já choramos na frente um do outro.",0],["Já contamos um segredo que ninguém mais sabe.",0],["Já defendemos um ao outro diante de outras pessoas.",0],["Já nos aconselhamos em uma decisão importante.",0],["Já brigamos e fizemos as pazes.",0],["Já fomos a um hospital juntos.",0],["Já ajudamos um ao outro com dinheiro.",0],["Já tivemos uma conversa difícil e seguimos amigos.",0],["Já nos vimos no pior estado.",0],["Já fomos juntos a uma consulta médica.",0],["Já cuidamos do outro quando estava doente.",0],["Já sentimos ciúmes um do outro.",1],["Já ficamos lado a lado em uma despedida difícil.",0],["Já guardamos um segredo do outro por muito tempo.",0],["Já pedimos desculpas por um erro de verdade.",0],["Já comemoramos uma conquista um do outro.",0],["Já ajudamos um ao outro em uma mudança.",0],["Já viajamos juntos.",0]],"4":[["Já passamos por uma crise séria na vida um do outro.",0],["Já deixamos tudo para ajudar um ao outro.",0],["Já moramos juntos, nem que por um tempo.",0],["Já dividimos o mesmo quarto em uma viagem longa.",0],["Já nos vimos nos nossos piores momentos e ficamos.",0],["Já falamos uma verdade dura um para o outro.",0],["Já nos afastamos e voltamos a ser amigos.",0],["Já guardamos a chave da casa um do outro.",0],["Já confiamos a nossa casa ou o bicho de estimação um ao outro.",0],["Já fomos a um evento importante da vida do outro.",0],["Já consolamos o outro depois de uma perda grande.",0],["Já pedimos ao outro para ficar por perto em um momento difícil.",0],["Já dormimos abraçados, só de carinho.",1],["Já ficamos de olho no outro quando bebeu demais.",0],["Já passamos uma virada de ano juntos.",0],["Já ficamos acordados a noite toda por causa do outro.",0],["Já buscamos o outro de madrugada em algum lugar.",0],["Já fomos mais família do que amigos um do outro.",0],["Já nos beijamos.",1],["Já escrevemos uma mensagem longa e sincera um ao outro.",0]],"5":[["Já cuidamos dos filhos ou dos bichos um do outro.",0],["Já fomos padrinhos ou madrinhas um do outro, ou combinamos de ser.",0],["Já imaginamos a nossa velhice juntos.",0],["Já nos conhecemos mais do que a família nos conhece.",0],["Já fomos a primeira pessoa que o outro chamou numa emergência.",0],["Já vimos o outro se reerguer depois de uma fase difícil.",0],["Já dividimos o mesmo teto por bastante tempo.",0],["Já pagamos uma conta importante um do outro.",0],["Já dissemos \"eu te amo\" como amigos.",0],["Já escolhemos o outro como a pessoa de confiança.",0],["Já fomos a segunda família um do outro.",0],["Já passamos por mudanças grandes na vida e continuamos juntos.",0],["Já contamos tudo, sem esconder nada.",0],["Já aguentamos os defeitos um do outro.",0],["Já ficamos um tempo sem nos falar e a amizade voltou mais forte.",0],["Já vimos o outro se casar ou se separar.",0],["Já nos imaginamos como casal.",1],["Já houve um clima de mais que amizade entre nós.",1],["Já ficamos juntos por uma noite e continuamos amigos.",1],["Já escolhemos ter o outro na vida para sempre.",0]]},"casados":{"1":[["Já fomos ao mercado juntos.",0],["Já cozinhamos um para o outro.",0],["Já vimos uma série juntos até tarde.",0],["Já dormimos no sofá assistindo a um filme.",0],["Já nos desejamos bom dia e boa noite.",0],["Já tomamos café da manhã juntos.",0],["Já dividimos uma sobremesa.",0],["Já saímos para jantar só nós dois.",0],["Já fizemos um programa simples em casa.",0],["Já mandamos uma mensagem carinhosa durante o dia.",0],["Já passeamos de mãos dadas.",0],["Já dançamos na cozinha.",0],["Já rimos de uma piada que só nós entendemos.",0],["Já cantamos juntos no carro.",0],["Já pedimos comida em casa, de pijama.",0],["Já fizemos uma caminhada juntos.",0],["Já tiramos uma foto boba juntos.",0],["Já planejamos o cardápio das refeições.",0],["Já fomos a um café só para conversar.",0],["Já escolhemos juntos a música da casa.",0]],"2":[["Já organizamos a casa juntos.",0],["Já dividimos as tarefas da casa.",0],["Já escolhemos um móvel ou um objeto da casa juntos.",0],["Já viajamos de férias juntos.",0],["Já nos deitamos no sofá o dia todo, sem culpa.",0],["Já recebemos amigos em casa juntos.",0],["Já fomos a um casamento juntos.",0],["Já fomos a uma festa de família juntos.",0],["Já planejamos uma viagem juntos.",0],["Já comemoramos o aniversário um do outro.",0],["Já fizemos uma surpresa simples para o outro.",0],["Já cuidamos da casa quando o outro estava cansado.",0],["Já dormimos de conchinha.",0],["Já ficamos o dia inteiro de pijama juntos.",0],["Já fizemos uma faxina animada ouvindo música.",0],["Já cozinhamos um prato novo juntos.",0],["Já nos revezamos para acordar cedo.",0],["Já nos ajudamos com o trabalho um do outro.",0],["Já passamos um feriado em casa, sem fazer nada.",0],["Já fizemos uma disputa boba em casa.",0]],"3":[["Já falamos sobre dinheiro com sinceridade.",0],["Já organizamos as contas juntos.",0],["Já fizemos um plano financeiro.",0],["Já guardamos dinheiro para um sonho nosso.",0],["Já discutimos por uma bobagem e rimos depois.",0],["Já fizemos as pazes antes de dormir.",0],["Já cuidamos um do outro quando estávamos doentes.",0],["Já fomos juntos a uma consulta médica.",0],["Já aguentamos o mau humor um do outro.",0],["Já tivemos uma conversa séria sobre nós.",0],["Já passamos uma data especial longe de casa.",0],["Já fizemos uma viagem só nós dois.",0],["Já nos vimos chorando e fomos abraçados.",0],["Já pedimos desculpas de verdade.",0],["Já celebramos uma conquista do outro.",0],["Já deixamos o orgulho de lado para ajudar o outro.",0],["Já nos organizamos para visitar a família de cada um.",0],["Já passamos um fim de ano em família juntos.",0],["Já enfrentamos um problema em casa juntos.",0],["Já guardamos um segredo só do casal.",0]],"4":[["Já falamos sobre ter filhos.",0],["Já escolhemos nomes para filhos ou para um bicho.",0],["Já adotamos um bicho de estimação juntos.",0],["Já mudamos de casa juntos.",0],["Já decidimos algo grande juntos, como trocar de cidade.",0],["Já apoiamos o outro em uma mudança de carreira.",0],["Já passamos por uma fase difícil de saúde juntos.",0],["Já passamos por uma perda na família juntos.",0],["Já fomos o apoio um do outro em um luto.",0],["Já passamos por um aperto de dinheiro e saímos dele juntos.",0],["Já pensamos em desistir e escolhemos continuar.",0],["Já recomeçamos depois de uma crise.",0],["Já tivemos uma conversa difícil sobre o futuro.",0],["Já nos reconquistamos depois de uma fase de rotina.",0],["Já fizemos um programa romântico para sair da rotina.",0],["Já relembramos o nosso começo olhando fotos.",0],["Já cuidamos da família um do outro.",0],["Já renovamos uma promessa que fizemos.",0],["Já ficamos acordados a noite toda por causa de um problema do outro.",0],["Já deixamos um sonho de lado por causa do outro.",0]],"5":[["Já nos provocamos o dia inteiro.",0],["Já fizemos um jantar a dois e uma noite de intimidade.",0],["Já tivemos uma noite só de carinho.",0],["Já fizemos um jogo ousado juntos.",0],["Já deixamos um bilhete provocante para o outro encontrar.",0],["Já falamos sobre os nossos desejos.",0],["Já combinamos o que gostamos e o que não gostamos.",0],["Já tomamos banho de banheira juntos.",0],["Já fizemos uma massagem demorada, sem pressa.",0],["Já nos beijamos na cozinha, no meio de uma tarefa.",0],["Já passamos um dia inteiro só nós dois, sem celular.",0],["Já fizemos uma viagem só de casal, para reacender a chama.",0],["Já nos vestimos para surpreender o outro.",0],["Já planejamos uma noite especial para o outro.",0],["Já falamos sobre a nossa vida íntima com sinceridade.",0],["Já passamos a noite nos beijando como no começo.",0],["Já imaginamos a nossa velhice juntos.",0],["Já dissemos \"eu te amo\" sem motivo nenhum.",0],["Já escolhemos de novo ficar juntos.",0],["Já nos sentimos mais apaixonados do que no começo.",0]]}};
+function addIntimSeeds17(){
+  if (S.seeded.intim170) return 0;
+  if (!Array.isArray(S.intim)) S.intim = [];
+  S.intim.forEach(x => { if (!x.c) x.c = 'namorados'; if (!x.k) x.k = 'a'; });
+  const seen = new Set(S.intim.map(x => x.c + '|' + x.t.toLowerCase()));
+  let n = 0;
+  for (const c in SEED_INTIM17) for (const lv of [1, 2, 3, 4, 5]) SEED_INTIM17[c][lv].forEach(([t, r]) => {
+    const key = c + '|' + t.toLowerCase();
+    if (!seen.has(key)){ seen.add(key); S.intim.push({id: uid(), t, lv, c, k: r ? 'r' : 'a'}); n++; }
+  });
+  S.seeded.intim170 = true;
+  return n;
+}
 const INTIM_ORIG = {"já trocamos mensagens todos os dias.": 1, "já nos falamos por chamada de vídeo.": 1, "já saímos só nós dois.": 1, "já tomamos um café ou um sorvete juntos.": 1, "já dividimos a mesma comida no mesmo prato.": 1, "já rimos até chorar juntos.": 1, "já dividimos os fones de ouvido para ouvir música.": 1, "já tiramos uma foto juntos.": 1, "já nos abraçamos.": 1, "já demos as mãos.": 1, "já vimos um filme juntos.": 1, "já conversamos até de madrugada.": 1, "já passamos um dia inteiro juntos.": 1, "já mandamos áudios longos um para o outro.": 1, "já fomos a um restaurante juntos.": 1, "já fizemos uma caminhada juntos.": 1, "já nos beijamos.": 2, "já cochilamos abraçados no sofá.": 2, "já cozinhamos juntos.": 2, "já fomos à casa um do outro.": 2, "já contamos um segredo um ao outro.": 2, "já conhecemos amigos um do outro.": 2, "já usamos uma roupa um do outro.": 2, "já fizemos uma viagem curta juntos.": 2, "já passamos um fim de semana inteiro juntos.": 2, "já dançamos juntos, bem pertinho.": 2, "já nos vimos de pijama.": 2, "já nos vimos sem maquiagem ou recém-acordados.": 2, "já combinamos um apelido só nosso.": 2, "já ficamos em silêncio juntos, sem constrangimento.": 2, "já deixamos algo nosso na casa um do outro.": 2, "já fizemos cafuné ou carinho no cabelo um do outro.": 2, "já dormimos na mesma cama.": 3, "já tomamos café da manhã juntos, um na casa do outro.": 3, "já conhecemos a família um do outro.": 3, "já nos vimos doentes.": 3, "já choramos na frente um do outro.": 3, "já fizemos massagem um no outro.": 3, "já nos vimos só de toalha ou de roupa íntima.": 3, "já passamos uma noite inteira abraçados.": 3, "já ficamos mais de um dia seguido na casa um do outro.": 3, "já cuidamos um do outro quando um estava mal.": 3, "já dividimos a mesma escova de dentes, em uma emergência.": 3, "já falamos sobre planos para o futuro.": 3, "já nos beijamos por muito tempo, sem pressa.": 3, "já passamos uma data especial juntos.": 3, "já tiramos um cochilo juntos.": 3, "já fomos à piscina ou ao mar juntos, de roupa de banho.": 3, "já nos vimos pelados.": 4, "já tomamos banho juntos.": 4, "já dormimos sem roupa, um ao lado do outro.": 4, "já conversamos sobre os desejos e os limites de cada um.": 4, "já ficamos três dias seguidos juntos.": 4, "já viajamos juntos por mais de uma noite.": 4, "já cuidamos da aparência um do outro, como cabelo, barba ou unhas.": 4, "já fizemos uma massagem com óleo ou creme um no outro.": 4, "já contamos um para o outro um medo que ninguém mais sabe.": 4, "já mostramos fotos antigas e conversamos sobre o passado de cada um.": 4, "já discutimos e fizemos as pazes.": 4, "já passamos uma noite inteira só de carinho e conversa.": 4, "já usamos o banheiro com o outro por perto, sem constrangimento.": 4, "já tivemos uma noite de intimidade completa.": 4, "já fizemos uma surpresa romântica um para o outro.": 4, "já acordamos juntos, na mesma cama, e ficamos mais um tempo ali.": 4, "já passamos uma semana inteira juntos.": 5, "já falamos \"eu te amo\".": 5, "já acordamos juntos muitas manhãs seguidas.": 5, "já dividimos uma conta sem nos preocupar em quem pagava.": 5, "já falamos sobre morar juntos.": 5, "já falamos sobre casar ou ficar juntos para sempre.": 5, "já fomos a um casamento ou a uma festa de família como casal.": 5, "já escolhemos algo para a casa juntos.": 5, "já cuidamos de um bicho de estimação juntos.": 5, "já passamos uma virada de ano ou um aniversário juntos.": 5, "já moramos juntos, nem que fosse por alguns dias.": 5, "já fizemos planos para uma viagem longa.": 5, "já nos aproximamos ainda mais depois de uma briga séria.": 5, "já cuidamos um do outro em uma fase difícil de verdade.": 5, "já conversamos sobre ter filhos.": 5, "já fizemos uma promessa um ao outro e cumprimos.": 5, "já mandamos memes ou vídeos engraçados um para o outro.": 1, "já nos arrumamos com cuidado só para encontrar o outro.": 1, "já ouvimos uma música e lembramos um do outro.": 1, "já ficamos horas em uma chamada de vídeo.": 1, "já tomamos uma cerveja ou um suco juntos.": 1, "já tiramos fotos engraçadas juntos.": 1, "já conversamos sobre os nossos gostos de música e de filmes.": 1, "já andamos de mãos dadas na rua.": 1, "já nos beijamos em público.": 2, "já contamos um para o outro algo que ninguém mais sabe.": 2, "já ficamos abraçados por muito tempo, sem dizer nada.": 2, "já passamos uma tarde inteira deitados, só conversando.": 2, "já fizemos um piquenique ou um lanche juntos.": 2, "já fomos juntos a um show ou a uma festa.": 2, "já acordamos com mensagem um do outro.": 2, "já nos vimos com roupa de ficar em casa.": 2, "já dormimos de conchinha.": 3, "já passamos o dia inteiro de pijama juntos.": 3, "já fizemos massagem nos pés um do outro.": 3, "já tomamos café na cama juntos.": 3, "já nos beijamos até esquecer da hora.": 3, "já dividimos o mesmo cobertor em uma noite fria.": 3, "já contamos como foram os nossos antigos relacionamentos.": 3, "já ajudamos a arrumar a casa um do outro.": 3, "já passamos uma noite inteira nos beijando e nos acariciando.": 4, "já tomamos banho de banheira juntos.": 4, "já conversamos sobre o que nos agrada e o que não nos agrada na intimidade.": 4, "já dormimos sem roupa, abraçados.": 4, "já ficamos acordados até o amanhecer, só nós dois.": 4, "já tomamos banho juntos e ficamos conversando.": 4, "já nos mostramos um para o outro nos momentos mais vulneráveis.": 4, "já demos um presente muito pessoal um para o outro.": 4, "já dividimos o mesmo quarto por mais de uma semana.": 5, "já falamos sobre onde queremos estar daqui a dez anos.": 5, "já nos apresentamos como casal para outras pessoas.": 5, "já guardamos a chave da casa um do outro.": 5, "já fomos juntos a uma consulta ou a um exame médico.": 5, "já tivemos uma conversa séria sobre o que cada um quer da vida.": 5, "já passamos por uma fase ruim juntos e continuamos juntos.": 5, "já planejamos um futuro em que o outro está presente.": 5};
 function addIntimSeeds3(){
   if (S.seeded.intim152) return;
@@ -999,6 +1021,7 @@ const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141) + addS
 addIntimSeeds();
 addIntimSeeds2();
 addIntimSeeds3();
+const INTIM17 = addIntimSeeds17();
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast('Não consegui salvar. O armazenamento pode estar cheio.'); }
@@ -1590,53 +1613,83 @@ const IT_BANDS = [
   {n: 'Pegando fogo', c: '#d6383f', m: 'Intimidade lá no topo. Vocês já são de casa um do outro.'}];
 const itBand = pct => IT_BANDS[Math.min(4, Math.floor(Math.round(pct) / 20))];
 const itColor = pct => itBand(pct).c;
-const IT_SIZE = 25;   // 5 frases de cada nível
-const IT = {set: [], i: 0, ans: [], recent: new Set()};
+const IT_SIZE = 25;   // respostas por teste (5 de cada nível)
+const IT = {cat: 'namorados', set: [], reserve: [], hist: [], i: 0, ans: [], recent: new Set()};
+const itBank = k => S.intim.filter(x => x.c === k);
 function itSection(name){ ['itStart', 'itPlay', 'itRes'].forEach(id => $(id).hidden = id !== name); }
-function itShowStart(){ itSection('itStart'); }
-function itPick(n){
-  const per = Math.floor(n / 5), picked = [], leftovers = [];
-  for (const lv of [1, 2, 3, 4, 5]){
-    let pool = shuffle(S.intim.filter(x => x.lv === lv));
-    const fresh = pool.filter(x => !IT.recent.has(x.id)), old = pool.filter(x => IT.recent.has(x.id));
-    pool = fresh.concat(old);
-    picked.push(...pool.slice(0, per)); leftovers.push(...pool.slice(per));
-  }
-  const need = n - picked.length;
-  if (need > 0) picked.push(...shuffle(leftovers).slice(0, need));
-  return shuffle(picked);
+/* Peso do "Ainda não": inteiro nos casais; nas amizades, frases raras pesam metade e as de romance só uma fração. */
+function itNoF(cat, x){
+  if (cat === 'namorados' || cat === 'casados') return 1;
+  if (x.k === 'r') return cat === 'longa' ? 0.2 : 0.25;
+  if (x.lv >= 4) return cat === 'longa' ? 0.6 : 0.5;
+  return 1;
 }
-function itBegin(n){
-  if (S.intim.length < 5){ toast('Poucas frases. Adicione mais em "Editar as frases".'); return; }
-  IT.set = itPick(n); IT.i = 0; IT.ans = [];
+function itShowStart(){ renderItCats(); itSection('itStart'); }
+function renderItCats(){
+  const box = $('itCats'); box.innerHTML = '';
+  IT_CATS.forEach(c => box.append(h('button', {class: 'btn primary big itcat', 'data-cat': c.k, onclick: () => itBegin(c.k)}, h('b', {}, c.n), h('small', {}, c.d))));
+}
+function itPick(cat, n){
+  const bank = itBank(cat), per = Math.floor(n / 5), picked = [], rest = [];
+  for (const lv of [1, 2, 3, 4, 5]){
+    const pool = shuffle(bank.filter(x => x.lv === lv));
+    const ord = pool.filter(x => !IT.recent.has(x.id)).concat(pool.filter(x => IT.recent.has(x.id)));
+    picked.push(...ord.slice(0, per)); rest.push(...ord.slice(per));
+  }
+  const left = shuffle(rest), need = n - picked.length;
+  if (need > 0) picked.push(...left.splice(0, need));
+  const reserve = left.filter(x => !IT.recent.has(x.id)).concat(left.filter(x => IT.recent.has(x.id)));   // trocas para as puladas
+  return {set: shuffle(picked), reserve};
+}
+function itBegin(cat){
+  const bank = itBank(cat);
+  if (bank.length < 5){ toast('Poucas frases nessa categoria. Adicione mais em "Editar as frases".'); return; }
+  const r = itPick(cat, IT_SIZE);
+  IT.cat = cat; IT.set = r.set; IT.reserve = r.reserve; IT.hist = []; IT.i = 0; IT.ans = [];
   IT.set.forEach(x => IT.recent.add(x.id));
-  if (IT.recent.size > S.intim.length * 0.7) IT.recent.clear();
+  let c = 0; bank.forEach(x => { if (IT.recent.has(x.id)) c++; });
+  if (c > bank.length * 0.7) bank.forEach(x => IT.recent.delete(x.id));
   itSection('itPlay'); itRender();
   window.scrollTo(0, 0);
 }
 function itLive(){
-  let yes = 0, no = 0, rem = 0;
+  let yes = 0, no = 0;
   IT.set.forEach((x, j) => {
-    if (j < IT.i){ const a = IT.ans[j]; if (a === 'yes') yes += x.lv; else if (a === 'no') no += x.lv; }
-    else rem += x.lv;
+    const f = itNoF(IT.cat, x);
+    if (j < IT.i){ const a = IT.ans[j]; if (a === 'yes') yes += x.lv; else if (a === 'no') no += x.lv * f; }
+    else { const r = x.lv * (1 + f) / 4; yes += r; no += r; }   // o que falta pesa meio a meio: o termômetro começa em 50%
   });
-  const tot = yes + no + rem;
-  return tot ? (yes + 0.5 * rem) / tot * 100 : 50;
+  const tot = yes + no;
+  return tot ? yes / tot * 100 : 50;
 }
+const itAnswered = () => IT.ans.slice(0, IT.i).filter(a => a === 'yes' || a === 'no').length;
 function itRender(){
   const x = IT.set[IT.i];
-  $('itProg').textContent = `${IT.i + 1} de ${IT.set.length}`;
+  const sk = IT.ans.slice(0, IT.i).filter(a => a === 'skip').length;
+  $('itProg').textContent = `Pergunta ${Math.min(IT_SIZE, itAnswered() + 1)} de ${IT_SIZE}` + (sk ? ` · ${sk} ${sk === 1 ? 'pulada trocada' : 'puladas trocadas'}` : '');
   $('itCard').textContent = x.t.replace(/[.?!]+$/, '') + '?';
   const p = itLive(); $('tFill').style.height = p + '%'; $('tFill').style.background = itColor(p); $('tBulb').style.background = itColor(p);
   $('itUndo').disabled = IT.i === 0;
 }
 function itAnswer(a){
-  IT.ans[IT.i] = a; IT.i++;
+  const x = IT.set[IT.i]; IT.ans[IT.i] = a;
+  let rep = null;
+  if (a === 'skip' && IT.reserve.length){   // pulou: entra outra frase, do mesmo nível ou do mais próximo
+    let best = 0, bd = 99;
+    IT.reserve.forEach((y, j) => { const d = Math.abs(y.lv - x.lv); if (d < bd){ bd = d; best = j; } });
+    const item = IT.reserve.splice(best, 1)[0], pos = IT.i + 1 + rand(IT.set.length - IT.i);
+    IT.set.splice(pos, 0, item); IT.recent.add(item.id); rep = {item, pos};
+  }
+  IT.hist.push(rep);
+  IT.i++;
   if (IT.i >= IT.set.length) itResult(); else itRender();
 }
 function itResult(){
-  let yes = 0, no = 0, skipped = 0;
-  IT.set.forEach((x, j) => { const a = IT.ans[j]; if (a === 'yes') yes += x.lv; else if (a === 'no') no += x.lv; else skipped++; });
+  let yes = 0, no = 0, skipped = 0, answered = 0;
+  IT.set.forEach((x, j) => {
+    const a = IT.ans[j];
+    if (a === 'yes'){ yes += x.lv; answered++; } else if (a === 'no'){ no += x.lv * itNoF(IT.cat, x); answered++; } else skipped++;
+  });
   const box = $('itRes'); box.innerHTML = '';
   if (yes + no === 0){
     box.append(h('h2', {class: 'title'}, 'Sem resultado'), h('p', {class: 'sub'}, 'Todas as frases foram puladas, então não deu para medir a temperatura.'));
@@ -1644,64 +1697,80 @@ function itResult(){
     const pct = Math.round(yes / (yes + no) * 100), b = itBand(pct);
     const scale = h('div', {class: 'itscale'}, IT_BANDS.map((bd, k) => h('span', {style: `background:${bd.c};${bd === b ? '' : 'opacity:.35'}`}, bd.n)));
     box.append(
+      h('p', {class: 'note'}, itCatInfo(IT.cat).n),
       h('div', {class: 'itpct', style: `color:${b.c}`}, pct + '%'),
       h('div', {class: 'itband', style: `color:${b.c}`}, b.n),
       scale,
       h('p', {class: 'itmsg'}, b.m),
-      h('p', {class: 'note'}, `${IT.set.length - skipped} respondidas` + (skipped ? ` · ${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}` : '')));
+      h('p', {class: 'note'}, `${answered} respondidas` + (skipped ? ` · ${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}` : '')));
   }
   box.append(h('div', {class: 'stack'},
-    h('button', {class: 'btn primary big', onclick: () => itBegin(IT_SIZE)}, 'Refazer com outras frases'),
-    h('button', {class: 'btn ghost', onclick: () => itShowStart()}, 'Editar as frases ou recomeçar'),
+    h('button', {class: 'btn primary big', onclick: () => itBegin(IT.cat)}, 'Refazer com outras frases'),
+    h('button', {class: 'btn ghost', onclick: () => itShowStart()}, 'Escolher outra relação'),
     h('button', {class: 'btn ghost', onclick: () => go('home')}, 'Voltar ao início')));
   itSection('itRes');
   window.scrollTo(0, 0);
 }
-$('itGo').onclick = () => itBegin(IT_SIZE);
+const itCatInfo = k => IT_CATS.find(c => c.k === k) || IT_CATS[3];
 $('itEdit').onclick = () => go('itcfg');
 $('itYes').onclick = () => itAnswer('yes');
 $('itNo').onclick = () => itAnswer('no');
 $('itSkip').onclick = () => itAnswer('skip');
-$('itUndo').onclick = () => { if (IT.i > 0){ IT.i--; IT.ans.length = IT.i; itRender(); } };
+$('itUndo').onclick = () => {
+  if (IT.i > 0){
+    const rep = IT.hist.pop(); IT.i--; IT.ans.length = IT.i;
+    if (rep){ IT.set.splice(rep.pos, 1); IT.reserve.unshift(rep.item); }
+    itRender();
+  }
+};
 $('homeIntim').onclick = () => go('intim');
 
-let itTab = 0, itNewLv = 3;
+let itTab = 0, itNewLv = 3, itNewKind = 'a', itCfgCat = 'namorados';
+const itIsFriend = k => !!itCatInfo(k).amizade;
 function renderIntimCfg(){
+  const bank = itBank(itCfgCat);
+  const ct = $('itCatTabs'); ct.innerHTML = '';
+  IT_CATS.forEach(c => ct.append(h('button', {class: 'tab' + (itCfgCat === c.k ? ' on' : ''), 'data-cat': c.k, onclick: () => { itCfgCat = c.k; itTab = 0; itNewKind = 'a'; renderIntimCfg(); }}, `${c.n} (${itBank(c.k).length})`)));
   const tabs = $('itTabs'); tabs.innerHTML = '';
-  tabs.append(h('button', {class: 'tab' + (itTab === 0 ? ' on' : ''), onclick: () => { itTab = 0; renderIntimCfg(); }}, `Todas (${S.intim.length})`));
+  tabs.append(h('button', {class: 'tab' + (itTab === 0 ? ' on' : ''), onclick: () => { itTab = 0; renderIntimCfg(); }}, `Todas (${bank.length})`));
   for (let lv = 1; lv <= 5; lv++){
-    const n = S.intim.filter(x => x.lv === lv).length;
+    const n = bank.filter(x => x.lv === lv).length;
     tabs.append(h('button', {class: 'tab' + (itTab === lv ? ' on' : ''), onclick: () => { itTab = lv; itNewLv = lv; renderIntimCfg(); }}, `Nível ${lv} (${n})`));
   }
   const seg = $('itLvSeg'); seg.innerHTML = '';
   for (let lv = 1; lv <= 5; lv++) seg.append(h('button', {class: itNewLv === lv ? 'on' : '', onclick: () => { itNewLv = lv; renderIntimCfg(); }}, String(lv)));
+  const fr = itIsFriend(itCfgCat);
+  $('itKindBox').hidden = !fr;
+  const ks = $('itKindSeg'); ks.innerHTML = '';
+  if (fr) [['a', 'Amizade'], ['r', 'Romance']].forEach(([k, n]) => ks.append(h('button', {class: itNewKind === k ? 'on' : '', onclick: () => { itNewKind = k; renderIntimCfg(); }}, n)));
   const ul = $('itList'); ul.innerHTML = '';
-  const list = S.intim.filter(x => itTab === 0 || x.lv === itTab).sort((a, b) => a.lv - b.lv);
-  if (!list.length) ul.append(h('li', {class: 'empty', style: 'display:block'}, 'Nenhuma frase nesse nível.'));
+  const list = bank.filter(x => itTab === 0 || x.lv === itTab).sort((a, b) => a.lv - b.lv);
+  if (!list.length) ul.append(h('li', {class: 'empty', style: 'display:block'}, 'Nenhuma frase aqui.'));
   list.forEach(x => ul.append(h('li', {}, [
     h('button', {class: 'txt', onclick: () => editIntim(x)}, x.t),
-    h('button', {class: 'tag', 'aria-label': 'Trocar nível', onclick: () => { x.lv = x.lv % 5 + 1; changed(); renderIntimCfg(); }}, 'Nível ' + x.lv),
+    h('button', {class: 'tag', 'aria-label': 'Trocar nível', onclick: () => { x.lv = x.lv % 5 + 1; changed(); renderIntimCfg(); }}, 'Nível ' + x.lv + (fr && x.k === 'r' ? ' ♥' : '')),
     h('button', {class: 'del', 'aria-label': 'Apagar', onclick: () => askDelIntim(x)}, '✕')])));
   updateIntimNote();
 }
 function parseIntimLines(){
-  const seen = new Set(S.intim.map(x => x.t.toLowerCase())), out = [];
+  const seen = new Set(itBank(itCfgCat).map(x => x.t.toLowerCase())), out = [];
   $('itAddBox').value.split('\n').map(s => s.trim()).filter(Boolean).forEach(t => {
     t = t.slice(0, 600); if (!seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); out.push(t); }
   });
   return out;
 }
 function updateIntimNote(){
-  const n = parseIntimLines().length;
+  const n = parseIntimLines().length, bank = itBank(itCfgCat);
   $('itAddBtn').disabled = n === 0;
   $('itAddBtn').textContent = n ? `Adicionar ${n} ${n === 1 ? 'frase' : 'frases'} no nível ${itNewLv}` : 'Adicionar frases';
-  const low = [1, 2, 3, 4, 5].filter(lv => S.intim.filter(x => x.lv === lv).length < 5);
-  $('itAddNote').textContent = (low.length ? `Atenção: o teste precisa de pelo menos 5 frases em cada nível. Faltam no nível ${low.join(', ')}. ` : '') + 'Frases repetidas são ignoradas.';
+  const low = [1, 2, 3, 4, 5].filter(lv => bank.filter(x => x.lv === lv).length < 5);
+  $('itAddNote').textContent = (low.length ? `Atenção: o teste precisa de pelo menos 5 frases em cada nível. Faltam no nível ${low.join(', ')}. ` : '') + `Essas frases ficam só em ${itCatInfo(itCfgCat).n}. Frases repetidas nessa categoria são ignoradas.`;
 }
 $('itAddBox').addEventListener('input', updateIntimNote);
 $('itAddBtn').onclick = () => {
   const lines = parseIntimLines(); if (!lines.length) return;
-  lines.forEach(t => S.intim.push({id: uid(), t, lv: itNewLv}));
+  const k = itIsFriend(itCfgCat) ? itNewKind : 'a';
+  lines.forEach(t => S.intim.push({id: uid(), t, lv: itNewLv, c: itCfgCat, k}));
   changed(lines.length); $('itAddBox').value = ''; renderIntimCfg();
   toast(`${lines.length} ${lines.length === 1 ? 'frase adicionada' : 'frases adicionadas'}!`);
 };
@@ -1711,14 +1780,19 @@ function askDelIntim(x){
 }
 function editIntim(x){
   const ta = h('textarea', {}); ta.value = x.t;
-  let lv = x.lv;
-  const seg = h('div', {class: 'seg'});
-  const paint = () => { seg.innerHTML = ''; for (let k = 1; k <= 5; k++) seg.append(h('button', {class: k === lv ? 'on' : '', onclick: () => { lv = k; paint(); }}, String(k))); };
+  let lv = x.lv, kd = x.k === 'r' ? 'r' : 'a';
+  const seg = h('div', {class: 'seg'}), kseg = h('div', {class: 'seg'}), fr = itIsFriend(x.c);
+  const paint = () => {
+    seg.innerHTML = ''; for (let k = 1; k <= 5; k++) seg.append(h('button', {class: k === lv ? 'on' : '', onclick: () => { lv = k; paint(); }}, String(k)));
+    kseg.innerHTML = ''; [['a', 'Amizade'], ['r', 'Romance']].forEach(([k, n]) => kseg.append(h('button', {class: k === kd ? 'on' : '', onclick: () => { kd = k; paint(); }}, n)));
+  };
   paint();
-  modal({title: 'Editar frase', node: h('div', {}, ta, h('p', {class: 'note'}, 'Nível de intimidade (1 leve, 5 máximo)'), seg), buttons: [{label: 'Cancelar'}, {label: 'Salvar', primary: true, onClick: () => {
+  const parts = [ta, h('p', {class: 'note'}, 'Nível de intimidade (1 leve, 5 máximo)'), seg];
+  if (fr) parts.push(h('p', {class: 'note'}, 'Tipo da frase (romance pesa menos quando a resposta é "Ainda não")'), kseg);
+  modal({title: 'Editar frase', node: h('div', {}, ...parts), buttons: [{label: 'Cancelar'}, {label: 'Salvar', primary: true, onClick: () => {
     const v = ta.value.trim().slice(0, 600);
     if (!v){ toast('A frase não pode ficar vazia.'); return false; }
-    x.t = v; x.lv = lv; changed(); renderIntimCfg(); }}]});
+    x.t = v; x.lv = lv; x.k = fr ? kd : 'a'; changed(); renderIntimCfg(); }}]});
   setTimeout(() => ta.focus(), 50);
 }
 
@@ -1731,7 +1805,7 @@ function exportBackup(){
     if (c.k === 'desafio') return {t: x.t, sec: x.sec, sa: x.sa};
     return x.t;
   }));
-  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), theme: S.theme, cards, intimidade: S.intim.map(x => ({t: x.t, lv: x.lv}))};   // sem nomes
+  const data = {app: 'em-trenos', version: APP_VERSION, exportedAt: new Date().toISOString(), theme: S.theme, cards, intimidade: S.intim.map(x => ({t: x.t, lv: x.lv, c: x.c, k: x.k}))};   // sem nomes
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const a = h('a', {href: URL.createObjectURL(blob), download: `em-trenos-backup-${new Date().toISOString().slice(0, 10)}.json`});
   document.body.append(a); a.click(); a.remove();
@@ -1757,7 +1831,7 @@ $('fileIn').addEventListener('change', async e => {
       total += incoming[c.k].length;
     });
     if (Array.isArray(obj.intimidade)){
-      incoming.intim = obj.intimidade.filter(x => x && typeof x.t === 'string' && x.t.trim()).map(x => ({t: x.t.trim().slice(0, 600), lv: Math.max(1, Math.min(5, Math.round(+x.lv) || 3))}));
+      incoming.intim = obj.intimidade.filter(x => x && typeof x.t === 'string' && x.t.trim()).map(x => ({t: x.t.trim().slice(0, 600), lv: Math.max(1, Math.min(5, Math.round(+x.lv) || 3)), c: IT_CATS.some(c => c.k === x.c) ? x.c : 'namorados', k: x.k === 'r' ? 'r' : 'a'}));
       total += incoming.intim.length;
     }
     if (!total) throw 0;
@@ -1782,8 +1856,8 @@ function applyImport(inc, replace){
   });
   if (inc.intim){
     if (replace) S.intim = [];
-    const seen = new Set(S.intim.map(x => x.t.toLowerCase()));
-    inc.intim.forEach(x => { if (!seen.has(x.t.toLowerCase())){ seen.add(x.t.toLowerCase()); S.intim.push({id: uid(), t: x.t, lv: x.lv}); } });
+    const seen = new Set(S.intim.map(x => x.c + '|' + x.t.toLowerCase()));
+    inc.intim.forEach(x => { const key = x.c + '|' + x.t.toLowerCase(); if (!seen.has(key)){ seen.add(key); S.intim.push({id: uid(), t: x.t, lv: x.lv, c: x.c, k: x.k}); } });
   }
   changed(1); if (curScreen === 'cards') renderCards();
   toast('Backup importado!');
@@ -2337,6 +2411,7 @@ $('contBtn').hidden = !gameValid();
 checkBackup();
 if (HAD_DATA){
   if (NEW_SEEDED) toast(`Versão ${APP_VERSION}: ${NEW_SEEDED} cartas novas somadas às suas.`);
+  else if (INTIM17) toast(`Versão ${APP_VERSION}: o teste de intimidade ganhou 5 categorias e ${INTIM17} frases novas.`);
   else if (TIMER_MIG) toast(`Versão ${APP_VERSION}: ${TIMER_MIG} cartas ganharam temporizador.`);
 }
 </script>
