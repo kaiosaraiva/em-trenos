@@ -254,8 +254,10 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .dot[disabled]{opacity:.25;pointer-events:none}
 /* vez do jogador: faixa colorida */
 .turn{position:sticky;top:0;z-index:20;border-radius:14px;padding:8px 14px 9px;margin:0 0 10px;background:var(--bg);border:2px solid var(--line);color:var(--fg);box-shadow:0 8px 12px -8px rgba(0,0,0,.55)}
-.turn small{display:inline;margin-right:.5em;font-size:.78rem}
-.turn .nm{display:inline;font-size:1.75rem;line-height:1.15}
+.turn{display:flex;align-items:center;justify-content:center;gap:.5em}
+.turn:empty{display:none}
+.turn small{display:block;margin:0;font-size:.78rem;line-height:1}
+.turn .nm{display:block;font-size:1.75rem;line-height:1.15}
 html{scroll-padding-top:4.2rem}
 .turn:empty{display:none}
 .summary{width:100%;max-width:420px;margin:8px 0 14px;border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--bg2)}
@@ -524,7 +526,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1933,7 +1935,7 @@ function buildBoardStatic(){
     s += `<text x="${(c.x + 14).toFixed(1)}" y="${(c.y - 6).toFixed(1)}" font-size="8" font-weight="700" fill="#e9fffb" text-anchor="end">2x</text>`;
   }
   s += `<rect x="${CENTER_XY.x - 40}" y="${CENTER_XY.y - 40}" width="80" height="80" rx="10" fill="#e3b341" stroke="#8a6a12" stroke-width="2"/>`;
-  s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 2}" font-size="30" font-weight="700" fill="#4a3300" text-anchor="middle" font-family="Georgia,serif">${END}</text>`;
+  s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 1}" font-size="30" font-weight="700" fill="#4a3300" text-anchor="middle" dominant-baseline="central" style="font-variant-numeric:lining-nums" font-family="Georgia,serif">${END}</text>`;
   s += `<text x="${CENTER_XY.x}" y="${CENTER_XY.y - 24}" font-size="8" font-weight="700" fill="#4a3300" text-anchor="middle">CHEGADA</text>`;
   $('bStatic').innerHTML = s;
 }
