@@ -260,6 +260,9 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 .turn .nm{display:block;font-size:1.75rem;line-height:1.15}
 html{scroll-padding-top:4.2rem}
 .turn:empty{display:none}
+.turn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn.hasr{padding-left:58px;padding-right:58px}
+.turn .rnd{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#f4e9d3;color:#5a1426;border:0;border-radius:999px;padding:4px 10px;font:800 .9rem/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
 .summary{width:100%;max-width:420px;margin:8px 0 14px;border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--bg2)}
 .sumrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.sumrow:last-child{border-bottom:0}
 .turn.p0{background:#2b63c4;border-color:#7fa8f2;color:#fff}
@@ -380,10 +383,12 @@ html{scroll-padding-top:4.2rem}
       <div class="seg big" id="playSeg"><button class="on" data-p="roleta">Roleta</button><button data-p="livre">Livre</button><button data-p="tabuleiro">Tabuleiro</button></div>
       <p class="sub" id="playDesc" style="margin:8px 4px 0;font-size:.9rem"></p>
       <div class="first" id="pinBox" hidden style="margin-top:14px"><p>Cor dos pinos</p><div id="pinRows"></div></div>
-      <p class="lbl" style="margin-top:20px">Quem pega a carta?</p>
-      <div class="stack" style="margin-top:0">
-        <button class="opt on" id="optRandom"><b>Aleatório</b><span>O dadinho decide a cada rodada.</span></button>
-        <button class="opt" id="optAlt"><b>Alternado</b><span>Um, depois o outro, sucessivamente.</span></button>
+      <div id="modeBox">
+        <p class="lbl" style="margin-top:20px">Quem pega a carta?</p>
+        <div class="stack" style="margin-top:0">
+          <button class="opt on" id="optRandom"><b>Aleatório</b><span>O dadinho decide a cada rodada.</span></button>
+          <button class="opt" id="optAlt"><b>Alternado</b><span>Um, depois o outro, sucessivamente.</span></button>
+        </div>
       </div>
       <div class="spacer"></div>
       <button class="btn primary big" id="modeGo">Começar</button>
@@ -527,7 +532,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1125,7 +1130,7 @@ $('menu').addEventListener('click', e => {
 $('verTxt').textContent = APP_VERSION;
 
 /* ---------- início, nomes, modo ---------- */
-const G = {play: 'roleta', mode: 'random', first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0, actor: null, onCardDone: null, colors: [0, 1]};
+const G = {play: 'roleta', mode: 'random', modeChoice: 'random', round: 0, first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0, actor: null, onCardDone: null, colors: [0, 1]};
 function updAsk(){
   const v = [$('n0').value.trim(), $('n1').value.trim()];
   document.querySelectorAll('#askNote [data-nm]').forEach(e => { const i = +e.dataset.nm; e.textContent = v[i] || (i === 0 ? 'ele' : 'ela'); });
@@ -1153,11 +1158,13 @@ function setPlay(p){
   document.querySelectorAll('#playSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $('playDesc').textContent = PLAY_DESC[p];
   $('pinBox').hidden = p !== 'tabuleiro';
+  $('modeBox').hidden = p === 'tabuleiro';       // no tabuleiro a ordem é sempre alternada
+  G.mode = p === 'tabuleiro' ? 'alt' : G.modeChoice;
 }
 document.querySelectorAll('#playSeg button').forEach(b => b.onclick = () => setPlay(b.dataset.p));
 setPlay('roleta');
 function setMode(m){
-  G.mode = m;
+  G.mode = G.modeChoice = m;
   $('optRandom').classList.toggle('on', m === 'random');
   $('optAlt').classList.toggle('on', m === 'alt');
 }
@@ -1299,7 +1306,7 @@ function timerNode(sec){
 
 /* ---------- partida ---------- */
 function saveGame(){
-  S.game = {names: G.names, play: G.play, mode: G.mode, first: G.first, current: G.current, ts: Date.now()};
+  S.game = {names: G.names, play: G.play, mode: G.mode, round: G.round, first: G.first, current: G.current, ts: Date.now()};
   if (G.play === 'tabuleiro' && B) S.game.board = {v: 2, pins: B.pins, p2: B.p2, colors: B.colors, stats: B.stats};
   save();
 }
@@ -1308,7 +1315,8 @@ function continueGame(){
   const g = S.game;
   G.names = Array.isArray(g.names) ? [String(g.names[0] || ''), String(g.names[1] || '')] : ['', ''];
   G.play = g.play === 'livre' ? 'livre' : g.play === 'tabuleiro' ? 'tabuleiro' : 'roleta';
-  G.mode = g.mode === 'alt' ? 'alt' : 'random';
+  G.mode = g.mode === 'alt' || G.play === 'tabuleiro' ? 'alt' : 'random';
+  G.round = Number.isInteger(g.round) && g.round > 0 ? g.round : 1;
   G.first = g.first === 1 ? 1 : 0;
   G.current = g.current === 1 ? 1 : 0;
   G.spinning = false; G.busy = false; G.actor = null; G.onCardDone = null;
@@ -1322,7 +1330,7 @@ function continueGame(){
   if (G.play === 'tabuleiro') boardTurnBegin(); else showChoice();
 }
 function endGame(silent){
-  S.game = null; save();
+  S.game = null; save(); G.round = 0;
   G.names = ['', '']; G.spinning = false; G.busy = false; G.actor = null; G.onCardDone = null; B = null;
   stopTimer(); $('result').innerHTML = '';
   go('home');
@@ -1349,12 +1357,17 @@ function turnHTML(i, rolling){
   t.className = 'turn'; void t.offsetWidth;
   t.className = 'turn' + (rolling ? ' rolling' : ' p' + i + ' pulse');
   t.innerHTML = '';
+  const showR = !rolling && G.mode === 'alt' && G.round > 0;
+  t.classList.toggle('hasr', showR);
   t.append(h('small', {}, rolling ? 'Sorteando a vez…' : 'Vez de'), h('span', {class: 'nm p' + i}, pname(i)));
+  if (showR) t.append(h('button', {class: 'rnd', 'aria-label': 'Rodada ' + G.round, onclick: () => toast('Rodada ' + G.round)}, 'R' + G.round));
 }
 function rollWho(done){
   G.busy = true; hideChoice();
   if (G.mode === 'alt'){
-    G.current = G.current === null ? G.first : 1 - G.current;
+    const nxt = G.current === null ? G.first : 1 - G.current;
+    if (G.current !== null && nxt === G.first) G.round++;     // os dois já jogaram: começa outra rodada
+    G.current = nxt;
     turnHTML(G.current, false); G.busy = false; afterWho(); done && done(); return;
   }
   const final = rand(2); let n = 0;
@@ -1373,7 +1386,8 @@ function afterWho(){
 function startGame(){
   $('result').innerHTML = '';
   stopTimer();
-  G.spinning = false; G.current = null; G.actor = null; G.onCardDone = null;
+  G.spinning = false; G.current = null; G.actor = null; G.onCardDone = null; G.round = 0;
+  if (G.play === 'tabuleiro') G.mode = 'alt';
   applyPlayMode(); renderCounters();
   if (G.play === 'tabuleiro'){ B = newBoard(); initDicePanel(); return; }
   if (G.mode === 'alt'){ G.first = rand(2); G.current = 1 - G.first; }   // quem começa é sorteado pelo app
@@ -2090,7 +2104,7 @@ function newBoard(){
     stats: {cap: [0, 0], cards: {verdade: 0, desafio: 0, eununca: 0, pesado: 0}, turns: 0}, turnSnap: null, undoSnap: null};
 }
 function snapBoard(){
-  return {pins: B.pins.map(a => a.slice()), p2: B.p2.slice(), cur: G.current, stats: JSON.parse(JSON.stringify(B.stats))};
+  return {pins: B.pins.map(a => a.slice()), p2: B.p2.slice(), cur: G.current, round: G.round, stats: JSON.parse(JSON.stringify(B.stats))};
 }
 function sanitizeBoard(b){
   const nb = newBoard();
@@ -2164,7 +2178,7 @@ async function rollInit(){
   const w = a > c ? 0 : 1;
   $('iMsg').textContent = `${pname(w)} tirou o maior e começa!`;
   b.hidden = false; b.textContent = 'Começar';
-  b.onclick = () => { $('initPanel').hidden = true; G.first = w; G.current = w; turnHTML(w, false); saveGame(); boardTurnBegin(); };
+  b.onclick = () => { $('initPanel').hidden = true; G.first = w; G.current = w; G.round = 1; turnHTML(w, false); saveGame(); boardTurnBegin(); };
 }
 
 function boardTurnBegin(noUndo){
@@ -2195,9 +2209,9 @@ function undoLast(){
   if (!B || B.busy || !B.undoSnap) return;
   const s = B.undoSnap;
   B.pins = s.pins.map(a => a.slice()); B.p2 = s.p2.slice(); B.stats = JSON.parse(JSON.stringify(s.stats));
-  G.current = s.cur; B.turnSnap = null;
+  G.current = s.cur; G.round = s.round || G.round; B.turnSnap = null;
   turnHTML(G.current, false); saveGame(); boardTurnBegin(true);
-  toast('Última jogada desfeita. As cartas já sorteadas não voltam ao monte.');
+  toast('Jogada desfeita. Cartas sorteadas não voltam.');
 }
 async function rollDice(){
   if (!B || B.busy) return;
@@ -2361,7 +2375,7 @@ function finishBoard(w){
   res.append(h('div', {class: 'winner'}, 'Fim de jogo!'),
     h('p', {class: 'hint', style: 'font-size:1.05rem;color:var(--fg)'}, `${pname(w)} venceu.`),
     h('div', {class: 'summary'},
-      row('Turnos', st.turns),
+      row('Rodadas', G.round),
       row(`Capturas de ${pname(0)}`, st.cap[0]),
       row(`Capturas de ${pname(1)}`, st.cap[1]),
       row('Cartas sorteadas', total),
