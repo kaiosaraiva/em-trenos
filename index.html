@@ -261,7 +261,13 @@ h2.title{font-size:1.6rem;margin:6px 0 4px}
 html{scroll-padding-top:4.2rem}
 .turn:empty{display:none}
 .turn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn{flex-wrap:wrap}
 .turn.hasr{padding-left:58px;padding-right:58px}
+.turn .remrow{flex:0 0 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px -44px 0;padding:0 4px}
+.turn .remchip{background:#f4e9d3;color:#5a1426;border:0;border-radius:999px;padding:4px 11px;font:700 .8rem/1.2 system-ui,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.turn .remchip.last{background:#f2c14e;color:#3d1200;animation:remp 1.6s ease-in-out infinite}
+@keyframes remp{50%{box-shadow:0 0 0 4px rgba(242,193,78,.45)}}
+.remBtn{margin-top:8px}
 .turn .rnd{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#f4e9d3;color:#5a1426;border:0;border-radius:999px;padding:4px 10px;font:800 .9rem/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
 .summary{width:100%;max-width:420px;margin:8px 0 14px;border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--bg2)}
 .sumrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.sumrow:last-child{border-bottom:0}
@@ -532,7 +538,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.8.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1022,7 +1028,11 @@ function addIntimSeeds3(){
   S.seeded.intim152 = true;
 }
 removeOld14();
-const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141) + addSeeds('1.4.4', SEED_144);
+const SEED_18 = {
+  desafio: ["Me chame por um apelido carinhoso por 3 rodadas.", "Fale sussurrando comigo na sua vez, por 2 rodadas.", "Termine toda frase que me disser com \"meu bem\" por 3 rodadas.", "Me faça um elogio no começo de cada vez sua, por 3 rodadas.", "Segure a minha mão durante 2 rodadas.", "Seja o meu garçom por 3 rodadas: me sirva sempre que eu pedir.", "Só fale comigo em forma de pergunta por 2 rodadas."],
+  pesado: ["Fique no meu colo por 3 rodadas, com os braços no meu pescoço.", "Dê um beijo no meu pescoço no começo de cada vez sua, por 3 rodadas.", "Tire uma peça de roupa, à sua escolha, e fique assim por 4 rodadas.", "Sussurre no meu ouvido uma coisa que você quer fazer comigo, a cada vez sua, por 2 rodadas."]
+};
+const NEW_SEEDED = addSeeds('1.1', SEED_11) + addSeeds('1.4.1', SEED_141) + addSeeds('1.4.4', SEED_144) + addSeeds('1.8.0', SEED_18);
 addIntimSeeds();
 addIntimSeeds2();
 addIntimSeeds3();
@@ -1130,7 +1140,7 @@ $('menu').addEventListener('click', e => {
 $('verTxt').textContent = APP_VERSION;
 
 /* ---------- início, nomes, modo ---------- */
-const G = {play: 'roleta', mode: 'random', modeChoice: 'random', round: 0, first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0, actor: null, onCardDone: null, colors: [0, 1]};
+const G = {play: 'roleta', mode: 'random', modeChoice: 'random', round: 0, rem: [], first: 0, current: 0, names: ['', ''], spinning: false, busy: false, rot: 0, actor: null, onCardDone: null, colors: [0, 1]};
 function updAsk(){
   const v = [$('n0').value.trim(), $('n1').value.trim()];
   document.querySelectorAll('#askNote [data-nm]').forEach(e => { const i = +e.dataset.nm; e.textContent = v[i] || (i === 0 ? 'ele' : 'ela'); });
@@ -1151,7 +1161,7 @@ function refreshModeNames(){ buildPinPicker(); }
 const PLAY_DESC = {
   roleta: 'A roleta sorteia a categoria: verdade, desafio ou eu nunca.',
   livre: 'Quem está na vez escolhe a categoria: verdade, desafio ou eu nunca.',
-  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Quem chegar primeiro à casa 85 vence.'
+  tabuleiro: 'Dois pinos para cada um, dados, captura e roletas nas casas especiais. Dá para desfazer a última jogada, e quem chegar primeiro à casa 85 vence.'
 };
 function setPlay(p){
   G.play = p;
@@ -1306,7 +1316,7 @@ function timerNode(sec){
 
 /* ---------- partida ---------- */
 function saveGame(){
-  S.game = {names: G.names, play: G.play, mode: G.mode, round: G.round, first: G.first, current: G.current, ts: Date.now()};
+  S.game = {names: G.names, play: G.play, mode: G.mode, round: G.round, rem: G.rem, first: G.first, current: G.current, ts: Date.now()};
   if (G.play === 'tabuleiro' && B) S.game.board = {v: 2, pins: B.pins, p2: B.p2, colors: B.colors, stats: B.stats};
   save();
 }
@@ -1317,6 +1327,7 @@ function continueGame(){
   G.play = g.play === 'livre' ? 'livre' : g.play === 'tabuleiro' ? 'tabuleiro' : 'roleta';
   G.mode = g.mode === 'alt' || G.play === 'tabuleiro' ? 'alt' : 'random';
   G.round = Number.isInteger(g.round) && g.round > 0 ? g.round : 1;
+  G.rem = (Array.isArray(g.rem) ? g.rem : []).filter(r => r && CAT_NAME[r.cat] && (r.who === 0 || r.who === 1) && typeof r.text === 'string' && Number.isInteger(r.until) && typeof r.id === 'string').map(r => ({id: r.id, cat: r.cat, who: r.who, text: r.text.slice(0, 600), until: r.until}));
   G.first = g.first === 1 ? 1 : 0;
   G.current = g.current === 1 ? 1 : 0;
   G.spinning = false; G.busy = false; G.actor = null; G.onCardDone = null;
@@ -1330,7 +1341,7 @@ function continueGame(){
   if (G.play === 'tabuleiro') boardTurnBegin(); else showChoice();
 }
 function endGame(silent){
-  S.game = null; save(); G.round = 0;
+  S.game = null; save(); G.round = 0; G.rem = [];
   G.names = ['', '']; G.spinning = false; G.busy = false; G.actor = null; G.onCardDone = null; B = null;
   stopTimer(); $('result').innerHTML = '';
   go('home');
@@ -1349,6 +1360,35 @@ function showChoice(){
   else { $('spinBtn').hidden = false; $('freeBox').hidden = true; }
 }
 function hideChoice(){ $('spinBtn').hidden = true; $('freeBox').hidden = true; }
+/* Lembretes: cartas com "por N rodadas" ganham um botão que deixa um selinho no topo até o fim dessa rodada. */
+const NUM_WORDS = {um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10};
+function detectRounds(t){
+  const m = String(t).toLowerCase().match(/(?:^|[^\p{L}\d])(\d{1,2}|um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove|dez)\s+rodadas?(?![\p{L}])/u);
+  if (!m) return 0;
+  const n = /^\d/.test(m[1]) ? +m[1] : NUM_WORDS[m[1]];
+  return n >= 1 && n <= 20 ? n : 0;
+}
+function pruneRem(){ G.rem = G.rem.filter(r => r.until >= G.round); }
+function renderRem(){
+  const t = $('turn'), old = t.querySelector('.remrow'); if (old) old.remove();
+  const list = G.mode === 'alt' ? G.rem.filter(r => r.until >= G.round) : [];
+  t.classList.toggle('hasrem', list.length > 0);
+  if (list.length && !t.classList.contains('rolling')){
+    t.append(h('div', {class: 'remrow'}, list.map(r => h('button', {class: 'remchip' + (r.until === G.round ? ' last' : ''), onclick: () => openRem(r)},
+      `${CAT_NAME[r.cat]} de ${pname(r.who)} · ` + (r.until === G.round ? 'termina nesta rodada' : 'até R' + r.until)))));
+  }
+  try{ document.documentElement.style.scrollPaddingTop = (t.offsetHeight + 10) + 'px'; }catch(e){}
+}
+function addRem(cat, text, n){
+  G.rem.push({id: uid(), cat, who: curActor(), text, until: G.round + n});
+  renderRem(); saveGame();
+  toast(`Lembrete criado: até a rodada ${G.round + n}.`);
+}
+function openRem(r){
+  modal({title: `${CAT_NAME[r.cat]} de ${pname(r.who)}`, text: r.text, buttons: [
+    {label: 'Fechar'},
+    {label: 'Apagar lembrete', primary: true, onClick: () => { G.rem = G.rem.filter(x => x.id !== r.id); renderRem(); saveGame(); }}]});
+}
 let turnShown = null;
 function syncTurn(){ const p = curActor(); if (p === null || p === undefined || p === turnShown) return; turnHTML(p, false); }
 function turnHTML(i, rolling){
@@ -1361,12 +1401,13 @@ function turnHTML(i, rolling){
   t.classList.toggle('hasr', showR);
   t.append(h('small', {}, rolling ? 'Sorteando a vez…' : 'Vez de'), h('span', {class: 'nm p' + i}, pname(i)));
   if (showR) t.append(h('button', {class: 'rnd', 'aria-label': 'Rodada ' + G.round, onclick: () => toast('Rodada ' + G.round)}, 'R' + G.round));
+  renderRem();
 }
 function rollWho(done){
   G.busy = true; hideChoice();
   if (G.mode === 'alt'){
     const nxt = G.current === null ? G.first : 1 - G.current;
-    if (G.current !== null && nxt === G.first) G.round++;     // os dois já jogaram: começa outra rodada
+    if (G.current !== null && nxt === G.first){ G.round++; pruneRem(); }     // os dois já jogaram: começa outra rodada
     G.current = nxt;
     turnHTML(G.current, false); G.busy = false; afterWho(); done && done(); return;
   }
@@ -1386,7 +1427,7 @@ function afterWho(){
 function startGame(){
   $('result').innerHTML = '';
   stopTimer();
-  G.spinning = false; G.current = null; G.actor = null; G.onCardDone = null; G.round = 0;
+  G.spinning = false; G.current = null; G.actor = null; G.onCardDone = null; G.round = 0; G.rem = [];
   if (G.play === 'tabuleiro') G.mode = 'alt';
   applyPlayMode(); renderCounters();
   if (G.play === 'tabuleiro'){ B = newBoard(); initDicePanel(); return; }
@@ -1480,6 +1521,11 @@ function reveal(cat){
     h('div', {}, r.card.t)));
   if (r.left !== null) res.append(h('p', {class: 'left'}, r.last ? 'Última carta do monte. Ele será embaralhado de novo.' : `Restam ${r.left} no monte de ${CAT_NAME[cat]}.`));
   if ((cat === 'desafio' || cat === 'pesado') && r.card.sec > 0) res.append(timerNode(r.card.sec));
+  const nr = G.mode === 'alt' ? detectRounds(r.card.t) : 0;
+  if (nr){
+    const rb = h('button', {class: 'btn ghost remBtn', onclick: () => { addRem(cat, r.card.t, nr); rb.disabled = true; rb.textContent = `Lembrete criado (até R${G.round + nr})`; }}, `Lembrar por ${nr} ${nr === 1 ? 'rodada' : 'rodadas'}`);
+    res.append(rb);
+  }
   if (cat === 'eununca'){
     res.append(h('div', {class: 'row', style: 'width:100%'},
       h('button', {class: 'btn primary', onclick: () => euDid(r.card)}, 'Já fiz'),
@@ -2104,7 +2150,7 @@ function newBoard(){
     stats: {cap: [0, 0], cards: {verdade: 0, desafio: 0, eununca: 0, pesado: 0}, turns: 0}, turnSnap: null, undoSnap: null};
 }
 function snapBoard(){
-  return {pins: B.pins.map(a => a.slice()), p2: B.p2.slice(), cur: G.current, round: G.round, stats: JSON.parse(JSON.stringify(B.stats))};
+  return {pins: B.pins.map(a => a.slice()), p2: B.p2.slice(), cur: G.current, round: G.round, rem: G.rem.map(r => ({...r})), stats: JSON.parse(JSON.stringify(B.stats))};
 }
 function sanitizeBoard(b){
   const nb = newBoard();
@@ -2209,7 +2255,7 @@ function undoLast(){
   if (!B || B.busy || !B.undoSnap) return;
   const s = B.undoSnap;
   B.pins = s.pins.map(a => a.slice()); B.p2 = s.p2.slice(); B.stats = JSON.parse(JSON.stringify(s.stats));
-  G.current = s.cur; G.round = s.round || G.round; B.turnSnap = null;
+  G.current = s.cur; G.round = s.round || G.round; if (s.rem) G.rem = s.rem.map(r => ({...r})); B.turnSnap = null;
   turnHTML(G.current, false); saveGame(); boardTurnBegin(true);
   toast('Jogada desfeita. Cartas sorteadas não voltam.');
 }
