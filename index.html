@@ -321,9 +321,9 @@ html{scroll-padding-top:4.2rem}
   .app[data-play] #colA{position:static;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0}
   .app[data-play] #colB{min-height:0;overflow-y:auto;padding:0 4px 8px;scrollbar-width:thin}
   .app[data-play] .board-svg{width:calc(100dvh - 150px);max-width:56vw;margin:0}
-  .app[data-play] #roletaBox .wheel-wrap{width:min(calc(100dvh - 235px),52vw);margin:0 auto 10px}
+  .app[data-play=roleta] #roletaBox .wheel-wrap{width:min(calc(100dvh - 235px),52vw);margin:0 auto 10px}
   #roletaBox .row{margin-bottom:0!important}
-  .app[data-play=tabuleiro] .wheel-wrap{width:min(calc(100dvh - 330px),300px);margin:4px auto 8px}
+  .app[data-play=tabuleiro] .wheel-wrap{width:min(calc(100dvh - 290px),380px);margin:4px auto 8px}
   .app[data-play] .dpanel{gap:8px;margin:2px 0 8px}
   .app[data-play] .counters{margin:0 0 6px}
   .app[data-play] .playcard{font-size:1.75rem;padding:34px 36px;line-height:1.4}
@@ -580,7 +580,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1395,6 +1395,7 @@ function applyPlayMode(){
   $('boardWrap').hidden = !b;
   $('app').classList.toggle('wide', b);
   $('app').dataset.play = G.play;
+  placeRoleta();
   if (!b){ $('initPanel').hidden = true; $('dicePanel').hidden = true; $('wheel2Box').hidden = true; }
 }
 function showChoice(){
@@ -1407,7 +1408,7 @@ function hideChoice(){ $('spinBtn').hidden = true; if (!(G.play === 'livre' && L
 const LAND = matchMedia('(min-width:900px) and (orientation:landscape)');
 function placeRoleta(){
   const rb = $('roletaBox');
-  if (LAND.matches) $('colA').append(rb); else $('colB').insertBefore(rb, $('wheel2Box'));
+  if (LAND.matches && G.play === 'roleta') $('colA').append(rb); else $('colB').insertBefore(rb, $('wheel2Box'));   // no tabuleiro a roleta fica na coluna da direita, onde estavam os dados
 }
 LAND.addEventListener ? LAND.addEventListener('change', placeRoleta) : LAND.addListener(placeRoleta);
 placeRoleta();
