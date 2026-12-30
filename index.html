@@ -309,6 +309,48 @@ html{scroll-padding-top:4.2rem}
 @media (min-width:600px) and (max-width:899px){ .app.wide{max-width:820px} }
 @media (min-width:600px) and (orientation:portrait){ .board-svg{max-width:min(740px,54dvh);margin:4px auto 8px} .dmoves{grid-template-columns:1fr 1fr} .dpanel{gap:10px;margin:4px 0 8px} }
 @media (min-width:900px){ .app.wide .board-svg{max-width:min(100%,calc(100dvh - 190px))} }
+
+/* ===== tablet deitado (1.9.0): tabuleiro/roleta à esquerda, resto à direita; modo livre com a carta por cima ===== */
+@media (min-width:900px) and (orientation:landscape){
+  .app[data-play]:has(#game.active){height:100dvh;min-height:0;max-width:1240px}
+  .app[data-play]:has(#game.active) main{min-height:0;padding:0 28px 12px}
+  .app[data-play]:has(#game.active) .top{padding:4px 14px;min-height:46px}
+  #game.active{min-height:0;overflow:hidden}
+  .app[data-play] .turn{margin:0 0 10px}
+  .app[data-play] .gamegrid{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:stretch}
+  .app[data-play] #colA{position:static;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0}
+  .app[data-play] #colB{min-height:0;overflow-y:auto;padding:0 4px 8px;scrollbar-width:thin}
+  .app[data-play] .board-svg{width:calc(100dvh - 150px);max-width:56vw;margin:0}
+  .app[data-play] #roletaBox .wheel-wrap{width:min(calc(100dvh - 235px),52vw);margin:0 auto 10px}
+  #roletaBox .row{margin-bottom:0!important}
+  .app[data-play=tabuleiro] .wheel-wrap{width:min(calc(100dvh - 330px),300px);margin:4px auto 8px}
+  .app[data-play] .dpanel{gap:8px;margin:2px 0 8px}
+  .app[data-play] .counters{margin:0 0 6px}
+  .app[data-play] .playcard{font-size:1.75rem;padding:34px 36px;line-height:1.4}
+  .app[data-play] .timer{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 22px;padding:10px 18px}
+  .app[data-play] .timer .tlabel{grid-column:1/-1;text-align:center}
+  .app[data-play] .timer .tdisp{font-size:4rem;line-height:1}
+  .app[data-play] .timer .btn{padding:14px 18px}
+  /* modo livre: sem coluna da esquerda, três botões lado a lado */
+  .app[data-play=livre] .gamegrid{grid-template-columns:minmax(0,1fr)}
+  .app[data-play=livre] #colA{display:none}
+  .app[data-play=livre] #colB{overflow:visible;display:flex;flex-direction:column}
+  .app[data-play=livre] .free{grid-template-columns:repeat(3,1fr);gap:22px;flex:1;margin:6px 0 10px;max-height:calc(100dvh - 190px)}
+  .app[data-play=livre] .fbtn{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;font-size:2rem;height:100%;border-radius:26px}
+  .app[data-play=livre] .fbtn .ic svg{width:64px;height:64px}
+  .app[data-play=livre] #result:not(:empty){position:fixed;inset:46px 0 0 0;z-index:15;padding:78px 6vw 14px;overflow-y:auto;gap:8px;background:rgba(20,5,10,.5);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+  .app[data-play=livre] #result:not(:empty)>*{max-width:760px}
+  .app[data-play=livre] #result:not(:empty)>:first-child{margin-top:auto}
+  .app[data-play=livre] #result:not(:empty)>:last-child{margin-bottom:auto}
+  .app[data-play=livre] #result .playcard{font-size:1.8rem;padding:28px 40px}
+  .app[data-play=livre] #result .timer .tdisp{font-size:3.2rem}
+  .app[data-play=livre] #result .timer{padding:6px 16px}
+  .app[data-play=livre] #result .timer{max-width:760px}
+}
+/* em pé: se girar com a carta aberta no modo livre, os botões não aparecem junto */
+@media not all and (min-width:900px) and (orientation:landscape){
+  .app[data-play=livre] #colB:has(#result:not(:empty)) #freeBox{display:none}
+}
 /* teste de intimidade */
 .itcat{display:flex;flex-direction:column;gap:2px;align-items:center}.itcat small{font-weight:400;opacity:.85;font-size:.82rem}
 .itprog{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:10px}
@@ -538,7 +580,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1352,6 +1394,7 @@ function applyPlayMode(){
   $('roletaBox').hidden = G.play !== 'roleta';
   $('boardWrap').hidden = !b;
   $('app').classList.toggle('wide', b);
+  $('app').dataset.play = G.play;
   if (!b){ $('initPanel').hidden = true; $('dicePanel').hidden = true; $('wheel2Box').hidden = true; }
 }
 function showChoice(){
@@ -1359,7 +1402,15 @@ function showChoice(){
   else if (G.play === 'tabuleiro'){ $('freeBox').hidden = true; }
   else { $('spinBtn').hidden = false; $('freeBox').hidden = true; }
 }
-function hideChoice(){ $('spinBtn').hidden = true; $('freeBox').hidden = true; }
+function hideChoice(){ $('spinBtn').hidden = true; if (!(G.play === 'livre' && LAND.matches)) $('freeBox').hidden = true; }   // deitado, no modo livre os botões ficam atrás da carta
+/* tablet deitado: a roleta vai para a coluna da esquerda, junto do tabuleiro */
+const LAND = matchMedia('(min-width:900px) and (orientation:landscape)');
+function placeRoleta(){
+  const rb = $('roletaBox');
+  if (LAND.matches) $('colA').append(rb); else $('colB').insertBefore(rb, $('wheel2Box'));
+}
+LAND.addEventListener ? LAND.addEventListener('change', placeRoleta) : LAND.addListener(placeRoleta);
+placeRoleta();
 /* Lembretes: cartas com "por N rodadas" ganham um botão que deixa um selinho no topo até o fim dessa rodada. */
 const NUM_WORDS = {um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10};
 function detectRounds(t){
