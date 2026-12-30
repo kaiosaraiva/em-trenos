@@ -317,6 +317,9 @@ html{scroll-padding-top:4.2rem}
   .app[data-play]:has(#game.active) .top{padding:4px 14px;min-height:46px}
   #game.active{min-height:0;overflow:hidden}
   .app[data-play] .turn{margin:0 0 10px}
+  /* lembretes dentro da faixa, à esquerda do nome: a faixa não cresce */
+  .app[data-play] .turn .remrow{position:absolute;left:14px;top:50%;transform:translateY(-50%);margin:0;padding:0;flex-direction:column;flex-wrap:wrap;align-content:flex-start;justify-content:center;height:50px;gap:3px 6px;max-width:calc(50% - 160px)}
+  .app[data-play] .turn .remchip{font-size:.7rem;padding:2px 10px;max-width:100%;box-shadow:none}
   .app[data-play] .gamegrid{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:stretch}
   .app[data-play] #colA{position:static;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0}
   .app[data-play] #colB{min-height:0;overflow-y:auto;padding:0 4px 8px;scrollbar-width:thin}
@@ -328,9 +331,15 @@ html{scroll-padding-top:4.2rem}
   .app[data-play] .counters{margin:0 0 6px}
   .app[data-play] .playcard{font-size:1.75rem;padding:34px 36px;line-height:1.4}
   .app[data-play] .timer{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 22px;padding:10px 18px}
-  .app[data-play] .timer .tlabel{grid-column:1/-1;text-align:center}
-  .app[data-play] .timer .tdisp{font-size:4rem;line-height:1}
-  .app[data-play] .timer .btn{padding:14px 18px}
+  .app[data-play] .timer .btn{padding:10px 18px}
+  .app[data-play] #result .acts{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;width:100%;padding:8px 0 4px;background:var(--bg)}
+  .app[data-play] #result .acts .btn{padding:12px 22px;font-size:1.1rem;min-width:0}
+  .app[data-play] #result .acts .btn.big{font-size:1.25rem;min-width:230px}
+  .app[data-play] #result .acts .row{width:auto!important}
+  .app[data-play=livre] #result .acts{background:transparent}
+  .app[data-play] .timer .tlabel{display:none}
+  .app[data-play] .timer .tdisp{font-size:3.2rem}
+  .app[data-play] .timer{padding:6px 16px}
   /* modo livre: sem coluna da esquerda, três botões lado a lado */
   .app[data-play=livre] .gamegrid{grid-template-columns:minmax(0,1fr)}
   .app[data-play=livre] #colA{display:none}
@@ -343,10 +352,9 @@ html{scroll-padding-top:4.2rem}
   .app[data-play=livre] #result:not(:empty)>:first-child{margin-top:auto}
   .app[data-play=livre] #result:not(:empty)>:last-child{margin-bottom:auto}
   .app[data-play=livre] #result .playcard{font-size:1.8rem;padding:28px 40px}
-  .app[data-play=livre] #result .timer .tdisp{font-size:3.2rem}
-  .app[data-play=livre] #result .timer{padding:6px 16px}
   .app[data-play=livre] #result .timer{max-width:760px}
 }
+@media not all and (min-width:900px) and (orientation:landscape){ #result .acts{display:contents} }
 /* em pé: se girar com a carta aberta no modo livre, os botões não aparecem junto */
 @media not all and (min-width:900px) and (orientation:landscape){
   .app[data-play=livre] #colB:has(#result:not(:empty)) #freeBox{display:none}
@@ -580,7 +588,7 @@ html{scroll-padding-top:4.2rem}
 
 <script>
 'use strict';
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.9.2';
 const KEY = 'emtrenos.v1';
 const CATS = [
   {k:'verdade', n:'Verdade'},
@@ -1552,6 +1560,15 @@ function euDid(card){
   if (card.to === 'desafio') askDesafio('Já fez! Agora vem um desafio. Como você quer?');
   else reveal('verdade');
 }
+/* tablet deitado: encolhe a letra da carta até tudo caber na coluna, sem precisar rolar */
+function fitCard(res){
+  if (!LAND.matches) return;
+  const card = res.querySelector('.playcard'); if (!card) return;
+  const sc = G.play === 'livre' ? res : $('colB');
+  card.style.fontSize = '';
+  let px = parseFloat(getComputedStyle(card).fontSize);
+  while (sc.scrollHeight > sc.clientHeight + 1 && px > 17){ px -= 1.5; card.style.fontSize = px + 'px'; }
+}
 function reveal(cat){
   stopTimer();
   const res = $('result'); res.innerHTML = '';
@@ -1574,18 +1591,21 @@ function reveal(cat){
   if (r.left !== null) res.append(h('p', {class: 'left'}, r.last ? 'Última carta do monte. Ele será embaralhado de novo.' : `Restam ${r.left} no monte de ${CAT_NAME[cat]}.`));
   if ((cat === 'desafio' || cat === 'pesado') && r.card.sec > 0) res.append(timerNode(r.card.sec));
   const nr = G.mode === 'alt' ? detectRounds(r.card.t) : 0;
+  const acts = h('div', {class: 'acts'});
   if (nr){
     const rb = h('button', {class: 'btn ghost remBtn', onclick: () => { addRem(cat, r.card.t, nr); rb.disabled = true; rb.textContent = `Lembrete criado (até R${G.round + nr})`; }}, `Lembrar por ${nr} ${nr === 1 ? 'rodada' : 'rodadas'}`);
-    res.append(rb);
+    acts.append(rb);
   }
   if (cat === 'eununca'){
-    res.append(h('div', {class: 'row', style: 'width:100%'},
+    acts.append(h('div', {class: 'row', style: 'width:100%'},
       h('button', {class: 'btn primary', onclick: () => euDid(r.card)}, 'Já fiz'),
       h('button', {class: 'btn ghost', onclick: cardDone}, 'Não fiz')));
   } else {
-    res.append(h('button', {class: 'btn primary big', onclick: cardDone}, G.onCardDone ? 'Continuar' : 'Próxima vez'));
+    acts.append(h('button', {class: 'btn primary big', onclick: cardDone}, G.onCardDone ? 'Continuar' : 'Próxima vez'));
   }
-  res.append(h('button', {class: 'linkbtn', onclick: () => reveal(cat)}, 'Pular carta'));
+  acts.append(h('button', {class: 'linkbtn', onclick: () => reveal(cat)}, 'Pular carta'));
+  res.append(acts);
+  fitCard(res);
   if (r.last) toast(`Acabou o monte de ${CAT_NAME[cat]}! Vou embaralhar de novo.`);
   focusEl(res);
 }
